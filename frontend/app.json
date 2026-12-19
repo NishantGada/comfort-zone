@@ -20,6 +20,29 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-image",
+      "expo-secure-store",
+      "expo-font",
+      "expo-file-system",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Comfort Zone uses your location to find toilets near you and to place the ones you add."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Comfort Zone uses the photos you choose to show others what a toilet looks like.",
+          "cameraPermission": "Comfort Zone uses the camera so you can photograph a toilet you are adding.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "comfortzone"
   }
 }
