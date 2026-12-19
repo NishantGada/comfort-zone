@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { EmptyState } from '@/components/Message';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
 import { usePendingToilets } from '@/features/verification/queries';
@@ -15,7 +16,12 @@ export default function ReviewScreen() {
         title="To review"
         subtitle={query.data?.length ? `${query.data.length} waiting, oldest first` : undefined}
       />
-      <ToiletResults query={query} emptyTitle="All done" emptyMessage="There is nothing waiting to be checked." />
+      <ToiletResults
+        query={query}
+        empty={
+          <EmptyState icon="checkmark-done-outline" title="All done" message="There is nothing waiting to be checked." />
+        }
+      />
     </View>
   );
 }

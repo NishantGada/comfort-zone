@@ -42,11 +42,6 @@ export function ratingLabel(average: number, count: number): string {
   return `${average.toFixed(1)} (${count})`;
 }
 
-export function countLabel(count: number): string {
-  if (count === 0) return 'None';
-  return count === 1 ? '1 toilet' : `${count} toilets`;
-}
-
 function toChoices<T extends string>(labels: Record<T, string>): Choice<T>[] {
   return (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
 }

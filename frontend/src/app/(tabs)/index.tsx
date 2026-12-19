@@ -1,81 +1,115 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Button } from '@/components/Button';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { HEADER_OVERLAP, ScreenHeader } from '@/components/ScreenHeader';
+import { SearchField } from '@/components/SearchField';
+import { AreaSummary } from '@/features/location/AreaSummary';
 import { distanceKm } from '@/features/location/distance';
-import { LocationNotice } from '@/features/location/LocationNotice';
-import { RadiusPicker } from '@/features/location/RadiusPicker';
+import { NoAreaYet } from '@/features/location/NoAreaYet';
 import { UNNAMED_AREA, useSearchArea } from '@/features/location/SearchAreaProvider';
 import type { Coordinates } from '@/features/location/types';
+import { SearchHereButton } from '@/features/map/SearchHereButton';
 import { ToiletMap } from '@/features/map/ToiletMap';
-import { PlaceField } from '@/features/places/PlaceField';
-import { countLabel, ratingLabel } from '@/features/toilets/labels';
+import type { Place } from '@/features/places/api';
+import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
+import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
+import { NoToiletsNearby } from '@/features/toilets/NoToiletsNearby';
 import { useToiletSearch } from '@/features/toilets/queries';
+import { ResultCount } from '@/features/toilets/ResultCount';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
 import { radius, spacing, theme } from '@/theme';
 
-/** How far the map has to move, as a share of the radius, before offering to search there. */
-const MOVED_SHARE = 0.3;
+/** How far the map has to be dragged, as a share of the radius, before offering to search there. */
+const DRAGGED_SHARE = 0.3;
 const NO_FILTERS = {};
 
 export default function NearbyScreen() {
-  const router = useRouter();
-  const { center, isAroundMe, deviceCoordinates, radiusKm, isReady, moveTo } = useSearchArea();
-  const { coordinates } = center;
-  const [mapMove, setMapMove] = useState<{ from: Coordinates; to: Coordinates } | null>(null);
-  // Wait for the phone's location, so the first results are not for the wrong place.
-  const query = useToiletSearch({ center: coordinates, radiusKm, filters: NO_FILTERS }, isReady);
+  const { center, radiusKm, deviceCoordinates, moveTo } = useSearchArea();
+  const { height: windowHeight } = useWindowDimensions();
+  const [text, setText] = useState('');
+  const suggestions = usePlaceSuggestions(text);
+  const [draggedTo, setDraggedTo] = useState<Coordinates | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const query = useToiletSearch(center && { center: center.coordinates, radiusKm, filters: NO_FILTERS });
 
-  // Ignore moves made around an earlier place, since the map is about to follow the new one.
-  const mapCenter = mapMove?.from === coordinates ? mapMove.to : coordinates;
-  const hasMapMoved = distanceKm(coordinates, mapCenter) > radiusKm * MOVED_SHARE;
-  const pins = (query.data ?? []).map((toilet) => ({
-    id: toilet.id,
-    coordinates: { latitude: toilet.latitude, longitude: toilet.longitude },
-    title: toilet.name,
-    subtitle: `Rated ${ratingLabel(toilet.ratingAverage, toilet.ratingCount)}`,
+  const choosePlace = ({ name, detail, latitude, longitude }: Place) => {
+    moveTo({ coordinates: { latitude, longitude }, name, detail });
+    setText('');
+    Keyboard.dismiss();
+  };
+
+  const chooseFirstPlace = () => {
+    const [first] = suggestions.places ?? [];
+    if (first) choosePlace(first);
+  };
+
+  const searchDraggedArea = () => {
+    if (draggedTo) moveTo({ coordinates: draggedTo, name: UNNAMED_AREA });
+  };
+
+  const isDraggedAway =
+    center !== null && draggedTo !== null && distanceKm(center.coordinates, draggedTo) > radiusKm * DRAGGED_SHARE;
+  const pins = (query.data ?? []).map(({ id, name, latitude, longitude }) => ({
+    id,
+    title: name,
+    coordinates: { latitude, longitude },
   }));
-
-  const count = query.data && `${countLabel(query.data.length)} within ${radiusKm} km`;
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader
-        icon="location"
-        title={isAroundMe ? 'Toilets near you' : `Near ${center.name}`}
-        subtitle={[center.detail, count].filter(Boolean).join('\n')}>
-        <PlaceField />
+      <ScreenHeader icon="location" title="Toilets nearby">
+        <SearchField
+          label="Look near another place"
+          placeholder="Look near a place or address"
+          maxLength={200}
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={chooseFirstPlace}
+        />
       </ScreenHeader>
-      <View style={styles.controls}>
-        <LocationNotice />
-      </View>
-      <RadiusPicker />
-      <View style={styles.map}>
-        <ToiletMap
-          center={coordinates}
-          radiusKm={radiusKm}
-          pins={pins}
-          showsUser={deviceCoordinates !== null}
-          onMoved={(to) => setMapMove({ from: coordinates, to })}
-          onOpenPin={(id) => router.push(`/toilet/${id}`)}
-        />
-        <View style={styles.mapActions}>
-          {hasMapMoved && (
-            <Button
-              label="Search this area"
-              onPress={() => moveTo({ coordinates: mapCenter, name: UNNAMED_AREA })}
-            />
-          )}
-        </View>
-      </View>
-      <View style={styles.results}>
-        <ToiletResults
-          query={query}
-          emptyTitle="No toilets here yet"
-          emptyMessage="Try a larger radius, or add one you know about."
-        />
+
+      <View style={styles.body}>
+        {center ? (
+          <ToiletResults
+            query={query}
+            selectedId={selectedId}
+            scrollKey={`${center.coordinates.latitude},${center.coordinates.longitude}`}
+            top={
+              <View style={styles.top}>
+                <AreaSummary />
+                <View style={[styles.map, { height: Math.min(300, Math.max(180, windowHeight * 0.29)) }]}>
+                  <ToiletMap
+                    center={center.coordinates}
+                    radiusKm={radiusKm}
+                    pins={pins}
+                    selectedId={selectedId}
+                    showsUser={deviceCoordinates !== null}
+                    onSelect={setSelectedId}
+                    onDragged={setDraggedTo}
+                  />
+                  {isDraggedAway && <SearchHereButton onPress={searchDraggedArea} />}
+                </View>
+                <ResultCount query={query} />
+              </View>
+            }
+            empty={<NoToiletsNearby title="No toilets here yet" hint="Look further away, or add one you know." />}
+          />
+        ) : (
+          <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+            <NoAreaYet />
+          </ScrollView>
+        )}
+
+        {/* Covers the results rather than replacing them, so the map doesn't have to load again. */}
+        {text.trim() !== '' && (
+          <ScrollView
+            style={[StyleSheet.absoluteFill, styles.suggestions]}
+            contentContainerStyle={styles.page}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets>
+            <PlaceSuggestions suggestions={suggestions} onChoose={choosePlace} />
+          </ScrollView>
+        )}
       </View>
     </View>
   );
@@ -83,19 +117,9 @@ export default function NearbyScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  controls: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  map: {
-    flex: 2,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    backgroundColor: theme.colors.surfaceMuted,
-  },
-  mapActions: {
-    position: 'absolute',
-    bottom: spacing.md,
-    alignSelf: 'center',
-  },
-  results: { flex: 3 },
+  body: { flex: 1 },
+  page: { padding: spacing.lg, paddingTop: HEADER_OVERLAP + spacing.lg },
+  suggestions: { backgroundColor: theme.colors.background },
+  top: { gap: spacing.md },
+  map: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: theme.colors.surfaceMuted },
 });

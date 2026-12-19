@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toiletApi, type ToiletSearch } from './api';
 import type { ToiletRequest } from './types';
@@ -6,13 +6,16 @@ import type { ToiletRequest } from './types';
 /** Every toilet query starts with this, so one change can refresh them all. */
 const TOILETS = 'toilets';
 
-export function useToiletSearch(search: ToiletSearch, isEnabled = true) {
+/** Waits while `search` is null, which means that there is no place to search yet. */
+export function useToiletSearch(search: ToiletSearch | null) {
   return useQuery({
     queryKey: [TOILETS, 'search', search],
-    queryFn: () => toiletApi.search(search),
-    enabled: isEnabled,
-    // Keeps the old results on screen while new ones load, instead of flashing empty.
-    placeholderData: keepPreviousData,
+    queryFn: search ? () => toiletApi.search(search) : skipToken,
+    // Keeps the old results on screen while new ones load, but never those of another place.
+    placeholderData: (previous, previousQuery) => {
+      const previousSearch = previousQuery?.queryKey[2] as ToiletSearch | null | undefined;
+      return search && previousSearch?.center === search.center ? previous : undefined;
+    },
   });
 }
 
