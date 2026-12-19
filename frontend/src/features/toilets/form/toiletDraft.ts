@@ -7,7 +7,7 @@ import type { Feature, Hygiene, Toilet, ToiletRequest, ToiletSize } from '../typ
 
 /** What the form holds while someone fills it in. Null means not answered yet. */
 export type ToiletDraft = {
-  coordinates: Coordinates;
+  coordinates: Coordinates | null;
   name: string;
   address: string;
   photos: DraftPhoto[];
@@ -27,7 +27,17 @@ export type ToiletDraft = {
 /** Error messages by field, using the same names as the backend. */
 export type ToiletErrors = Partial<Record<string, string>>;
 
-export function emptyDraft(coordinates: Coordinates): ToiletDraft {
+/** What to call each required answer when it is missing, in the order of the form. */
+const REQUIRED_ANSWERS = [
+  ['latitude', 'location'],
+  ['photoIds', 'photo'],
+  ['name', 'name'],
+  ['stars', 'rating'],
+  ['hygiene', 'hygiene'],
+  ['guarded', 'guarded or not'],
+] as const;
+
+export function emptyDraft(coordinates: Coordinates | null): ToiletDraft {
   return {
     coordinates,
     name: '',
@@ -47,13 +57,13 @@ export function emptyDraft(coordinates: Coordinates): ToiletDraft {
   };
 }
 
-export function draftFrom({ details, features, photos, myStars }: Toilet): ToiletDraft {
+export function draftFrom({ details, features, photos, myRating }: Toilet): ToiletDraft {
   return {
     coordinates: { latitude: details.latitude, longitude: details.longitude },
     name: details.name,
     address: details.address ?? '',
     photos: photos.map(({ id, url }) => ({ id, uri: photoUrl(url) })),
-    stars: myStars,
+    stars: myRating?.stars ?? null,
     guarded: details.guarded,
     hygiene: details.hygiene,
     paid: details.paid,
@@ -69,6 +79,7 @@ export function draftFrom({ details, features, photos, myStars }: Toilet): Toile
 
 export function validate(draft: ToiletDraft): ToiletErrors {
   const errors: ToiletErrors = {};
+  if (!draft.coordinates) errors.latitude = 'Choose the location';
   if (!draft.name.trim()) errors.name = 'Give this toilet a name';
   if (draft.photos.length === 0) errors.photoIds = 'Add at least one photo';
   if (draft.photos.length > MAX_PHOTOS) errors.photoIds = `Use ${MAX_PHOTOS} photos or fewer`;
@@ -78,10 +89,17 @@ export function validate(draft: ToiletDraft): ToiletErrors {
   return errors;
 }
 
+/** For example "photo, rating". */
+export function describeMissing(errors: ToiletErrors): string {
+  return REQUIRED_ANSWERS.filter(([field]) => errors[field])
+    .map(([, label]) => label)
+    .join(', ');
+}
+
 /** Only call this with a draft that passed `validate`. */
 export function toRequest(draft: ToiletDraft, photoIds: string[]): ToiletRequest {
   const { coordinates, photos, stars, guarded, hygiene, ...rest } = draft;
-  if (stars === null || guarded === null || hygiene === null) {
+  if (coordinates === null || stars === null || guarded === null || hygiene === null) {
     throw new Error('The draft is incomplete');
   }
   return { ...rest, ...coordinates, stars, guarded, hygiene, photoIds };

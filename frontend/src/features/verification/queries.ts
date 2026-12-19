@@ -20,6 +20,9 @@ export function useDecide(toilet: Toilet) {
     mutationFn: (decision: Decision) =>
       decision.isApproved ? verificationApi.approve(toilet) : verificationApi.reject(toilet, decision.reason),
     // Also refresh after an error, because it usually means the listing has changed.
-    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: PENDING }), refreshToilets()]),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: PENDING });
+      void refreshToilets();
+    },
   });
 }

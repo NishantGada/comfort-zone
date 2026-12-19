@@ -20,7 +20,9 @@ export function RatingList({ toiletId }: { toiletId: string }) {
       {ratings.map((rating, index) => (
         <View key={rating.id} style={[styles.rating, index > 0 && styles.divider]}>
           <View style={styles.header}>
-            <Text variant="label">{rating.authorName}</Text>
+            <Text variant="label" style={styles.author}>
+              {rating.authorName}
+            </Text>
             <StarDisplay value={rating.stars} />
             <Text variant="caption" color="textMuted" style={styles.date}>
               {new Date(rating.ratedAt).toLocaleDateString()}
@@ -36,6 +38,7 @@ export function RatingList({ toiletId }: { toiletId: string }) {
 const styles = StyleSheet.create({
   rating: { gap: spacing.xs, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.border },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  author: { flexShrink: 1 },
   date: { marginLeft: 'auto' },
 });

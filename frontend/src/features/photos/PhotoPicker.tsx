@@ -1,64 +1,61 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Message';
+import { Photo } from '@/components/Photo';
 import { Text } from '@/components/Text';
 import { MAX_PHOTOS } from '@/lib/config';
-import { radius, spacing, theme } from '@/theme';
+import { openAppSettings } from '@/lib/openAppSettings';
+import { radius, spacing, theme, TOUCH_SIZE } from '@/theme';
 
 import { pickFromLibrary, takePhoto } from './pickPhotos';
 import type { DraftPhoto } from './types';
 
 type Props = {
   photos: DraftPhoto[];
-  onChange: (photos: DraftPhoto[]) => void;
   error?: string;
+  /** True while chosen photos are being made smaller. */
+  isPreparing: boolean;
+  onPreparingChange: (isPreparing: boolean) => void;
+  onAdd: (photos: DraftPhoto[]) => void;
+  onRemove: (photo: DraftPhoto) => void;
 };
 
-export function PhotoPicker({ photos, onChange, error }: Props) {
-  const [isBusy, setIsBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
+export function PhotoPicker({ photos, error, isPreparing, onPreparingChange, onAdd, onRemove }: Props) {
+  const [problem, setProblem] = useState<'camera-denied' | 'unreadable' | null>(null);
   const remaining = MAX_PHOTOS - photos.length;
 
   const add = async (pick: () => Promise<DraftPhoto[] | null>) => {
-    setIsBusy(true);
-    setProblem(undefined);
+    onPreparingChange(true);
+    setProblem(null);
     try {
       const picked = await pick();
-      if (picked) {
-        onChange([...photos, ...picked]);
-      } else {
-        setProblem("Comfort Zone isn't allowed to use the camera. You can change this in your phone's settings.");
-      }
+      if (picked) onAdd(picked);
+      else setProblem('camera-denied');
     } catch {
-      setProblem("We couldn't open that photo. Please try another one.");
+      setProblem('unreadable');
     } finally {
-      setIsBusy(false);
+      onPreparingChange(false);
     }
   };
 
-  const message = problem ?? error;
   return (
     <View style={styles.container}>
       {photos.length > 0 && (
         <View style={styles.photos}>
           {photos.map((photo, index) => (
             <View key={photo.uri}>
-              <Image
-                source={photo.uri}
-                style={styles.photo}
-                contentFit="cover"
-                accessibilityLabel={`Photo ${index + 1}`}
-              />
+              <Photo uri={photo.uri} width={100} height={100} label={`Photo ${index + 1}`} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Remove photo ${index + 1}`}
-                hitSlop={spacing.sm}
-                onPress={() => onChange(photos.filter((other) => other !== photo))}
-                style={styles.remove}>
-                <Icon name="close" size={16} />
+                onPress={() => onRemove(photo)}
+                style={styles.removeArea}>
+                <View style={styles.remove}>
+                  <Icon name="close" size={16} />
+                </View>
               </Pressable>
             </View>
           ))}
@@ -71,7 +68,7 @@ export function PhotoPicker({ photos, onChange, error }: Props) {
               variant="secondary"
               icon="camera-outline"
               label="Take photo"
-              isDisabled={isBusy}
+              isDisabled={isPreparing}
               onPress={() => void add(takePhoto)}
             />
           </View>
@@ -80,14 +77,29 @@ export function PhotoPicker({ photos, onChange, error }: Props) {
               variant="secondary"
               icon="images-outline"
               label="Choose"
-              isDisabled={isBusy}
+              isDisabled={isPreparing}
               onPress={() => void add(() => pickFromLibrary(remaining))}
             />
           </View>
         </View>
       )}
-      <Text variant="caption" color={message ? 'danger' : 'textMuted'}>
-        {message ?? `${photos.length} of ${MAX_PHOTOS} photos. Please make sure nobody is in them.`}
+      {problem === 'camera-denied' && (
+        <Notice
+          tone="warning"
+          message="This app isn't allowed to use the camera."
+          action={{ label: 'Open settings', onPress: openAppSettings }}
+        />
+      )}
+      {problem === 'unreadable' && (
+        <Notice tone="warning" message="We couldn't open that photo. Please try another one." />
+      )}
+      {error && (
+        <Text variant="caption" color="danger">
+          {error}
+        </Text>
+      )}
+      <Text variant="caption" color="textMuted">
+        {photos.length} of {MAX_PHOTOS} photos. Please make sure nobody is in them.
       </Text>
     </View>
   );
@@ -96,15 +108,17 @@ export function PhotoPicker({ photos, onChange, error }: Props) {
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  photo: { width: 96, height: 96, borderRadius: radius.sm, backgroundColor: theme.colors.surfaceMuted },
-  remove: {
+  // The button looks small but is easy to hit.
+  removeArea: {
     position: 'absolute',
-    top: spacing.xs,
-    right: spacing.xs,
+    top: 0,
+    right: 0,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
+    alignItems: 'flex-end',
     padding: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: theme.colors.surface,
   },
-  actions: { flexDirection: 'row', gap: spacing.sm },
-  action: { flex: 1 },
+  remove: { padding: spacing.xs, borderRadius: radius.full, backgroundColor: theme.colors.surface },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  action: { flexGrow: 1, flexBasis: 140 },
 });

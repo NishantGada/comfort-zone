@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Message';
 import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { describePlace, getDeviceCoordinates, LocationDeniedError } from '@/features/location/deviceLocation';
 import type { Coordinates } from '@/features/location/types';
 import { LocationPicker } from '@/features/map/LocationPicker';
+import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
+import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
+import { openAppSettings } from '@/lib/openAppSettings';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 
 type Props = {
-  coordinates: Coordinates;
+  /** Null until a starting point is known. */
+  coordinates: Coordinates | null;
   address: string;
   error?: string;
   onMove: (coordinates: Coordinates) => void;
@@ -18,17 +24,25 @@ type Props = {
 };
 
 export function LocationSection({ coordinates, address, error, onMove, onAddressChange }: Props) {
+  const [placeText, setPlaceText] = useState('');
+  const suggestions = usePlaceSuggestions(placeText);
   const [isLocating, setIsLocating] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<'denied' | 'unavailable' | null>(null);
   // Stop suggesting once there is an address the user wrote or kept.
   const [isSuggesting, setIsSuggesting] = useState(address === '');
   const settled = useDebouncedValue(coordinates, 800);
 
+  const latestCoordinates = useRef(coordinates);
   useEffect(() => {
-    if (!isSuggesting) return;
+    latestCoordinates.current = coordinates;
+  }, [coordinates]);
+
+  useEffect(() => {
+    if (!isSuggesting || !settled) return;
     let isCurrent = true;
     void describePlace(settled).then((suggestion) => {
-      if (isCurrent && suggestion) onAddressChange(suggestion);
+      // An empty address is better than that of the previous spot.
+      if (isCurrent) onAddressChange(suggestion ?? '');
     });
     return () => {
       isCurrent = false;
@@ -38,26 +52,22 @@ export function LocationSection({ coordinates, address, error, onMove, onAddress
   }, [settled, isSuggesting]);
 
   const useMyLocation = async () => {
+    const before = latestCoordinates.current;
     setIsLocating(true);
-    setProblem(undefined);
+    setProblem(null);
     try {
-      onMove(await getDeviceCoordinates('exact'));
+      const found = await getDeviceCoordinates('exact');
+      // If the map was moved meanwhile, that choice is the newer one.
+      if (latestCoordinates.current === before) onMove(found);
     } catch (failure) {
-      setProblem(
-        failure instanceof LocationDeniedError
-          ? "Location is off for Comfort Zone. Turn it on in your phone's settings, or move the map instead."
-          : "We couldn't find your location. Move the map instead.",
-      );
+      setProblem(failure instanceof LocationDeniedError ? 'denied' : 'unavailable');
     } finally {
       setIsLocating(false);
     }
   };
 
-  const message = problem ?? error;
   return (
     <Section title="Where is it?">
-      <Text color="textMuted">Move the map until the pin is on the entrance.</Text>
-      <LocationPicker coordinates={coordinates} onChange={onMove} />
       <Button
         variant="secondary"
         icon="locate-outline"
@@ -65,9 +75,44 @@ export function LocationSection({ coordinates, address, error, onMove, onAddress
         isLoading={isLocating}
         onPress={() => void useMyLocation()}
       />
-      {message && (
+      {problem === 'denied' && (
+        <Notice
+          tone="warning"
+          message="Location is off for this app. Turn it on, or search for the place."
+          action={{ label: 'Open settings', onPress: openAppSettings }}
+        />
+      )}
+      {problem === 'unavailable' && (
+        <Notice tone="warning" message="We couldn't find your location. Search for the place instead." />
+      )}
+      <TextField
+        label="Or search for the place"
+        placeholder="A street, station or park"
+        maxLength={200}
+        value={placeText}
+        onChangeText={setPlaceText}
+      />
+      {placeText.trim() !== '' && (
+        <PlaceSuggestions
+          suggestions={suggestions}
+          onChoose={({ latitude, longitude }) => {
+            onMove({ latitude, longitude });
+            setPlaceText('');
+            Keyboard.dismiss();
+          }}
+        />
+      )}
+      {coordinates && (
+        <>
+          <LocationPicker coordinates={coordinates} onChange={onMove} />
+          <Text variant="caption" color="textMuted">
+            Move the map until the pin is on the entrance.
+          </Text>
+        </>
+      )}
+      {error && (
         <Text variant="caption" color="danger">
-          {message}
+          {error}
         </Text>
       )}
       <TextField

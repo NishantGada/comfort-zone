@@ -8,7 +8,7 @@ import type { Toilet } from '@/features/toilets/types';
 import { messageOf } from '@/lib/apiClient';
 import { spacing } from '@/theme';
 
-import { useDecide } from './queries';
+import { useDecide, type Decision } from './queries';
 
 type Props = { toilet: Toilet; onDecided: () => void };
 
@@ -16,7 +16,16 @@ type Props = { toilet: Toilet; onDecided: () => void };
 export function DecisionPanel({ toilet, onDecided }: Props) {
   const [isRejecting, setIsRejecting] = useState(false);
   const [reason, setReason] = useState('');
-  const { mutate: decide, isPending, error } = useDecide(toilet);
+  const { mutateAsync, isPending, error } = useDecide(toilet);
+
+  const decide = async (decision: Decision) => {
+    try {
+      await mutateAsync(decision);
+      onDecided();
+    } catch {
+      // `error` is shown above the buttons.
+    }
+  };
 
   return (
     <View style={styles.panel}>
@@ -42,7 +51,7 @@ export function DecisionPanel({ toilet, onDecided }: Props) {
                 label="Send back"
                 isLoading={isPending}
                 isDisabled={!reason.trim()}
-                onPress={() => decide({ isApproved: false, reason }, { onSuccess: onDecided })}
+                onPress={() => void decide({ isApproved: false, reason })}
               />
             </View>
           </View>
@@ -56,7 +65,7 @@ export function DecisionPanel({ toilet, onDecided }: Props) {
             <Button
               label="Approve"
               isLoading={isPending}
-              onPress={() => decide({ isApproved: true }, { onSuccess: onDecided })}
+              onPress={() => void decide({ isApproved: true })}
             />
           </View>
         </View>

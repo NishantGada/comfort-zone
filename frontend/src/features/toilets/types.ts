@@ -60,7 +60,7 @@ export type Toilet = {
   photos: { id: string; url: string }[];
   ratingAverage: number;
   ratingCount: number;
-  myStars: number | null;
+  myRating: MyRating | null;
   status: ToiletStatus;
   rejectionReason: string | null;
   submittedAt: string;
@@ -68,6 +68,9 @@ export type Toilet = {
   mine: boolean;
   version: number;
 };
+
+/** What the viewer said about a toilet. */
+export type MyRating = { stars: number; comment: string | null };
 
 export type ToiletRequest = ToiletDetails & {
   features: Feature[];

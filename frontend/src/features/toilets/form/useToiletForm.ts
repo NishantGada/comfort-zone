@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { uploadPhotos } from '@/features/photos/uploadPhotos';
 import { fieldErrorsOf, messageOf } from '@/lib/apiClient';
 
 import { useSaveToilet } from '../queries';
-import { toRequest, validate, type ToiletDraft, type ToiletErrors } from './toiletDraft';
+import { describeMissing, toRequest, validate, type ToiletDraft, type ToiletErrors } from './toiletDraft';
 
 type Options = {
   initialDraft: ToiletDraft;
@@ -13,46 +13,56 @@ type Options = {
   onSaved: () => void;
 };
 
+type Changes = Partial<ToiletDraft>;
+
 /** Holds the form's answers and takes care of checking and sending them. */
 export function useToiletForm({ initialDraft, toiletId, onSaved }: Options) {
   const [draft, setDraft] = useState(initialDraft);
   const [hasTriedToSend, setHasTriedToSend] = useState(false);
   const [serverError, setServerError] = useState<unknown>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // State updates too late to stop a second tap that follows immediately.
+  const isSending = useRef(false);
   const { mutateAsync: save } = useSaveToilet(toiletId);
 
   // Once someone has tried to send the form, each mistake disappears as soon as it is fixed.
   const mistakes: ToiletErrors = hasTriedToSend ? validate(draft) : {};
   const errors: ToiletErrors = { ...fieldErrorsOf(serverError), ...mistakes };
 
-  const change = (changes: Partial<ToiletDraft>) => setDraft((current) => ({ ...current, ...changes }));
+  /** Pass a function when the change builds on the current answers. */
+  const change = (changes: Changes | ((current: ToiletDraft) => Changes)) =>
+    setDraft((current) => ({ ...current, ...(typeof changes === 'function' ? changes(current) : changes) }));
 
   const rememberUpload = (uri: string, id: string) =>
-    setDraft((current) => ({
-      ...current,
-      photos: current.photos.map((photo) => (photo.uri === uri ? { ...photo, id } : photo)),
-    }));
+    change(({ photos }) => ({ photos: photos.map((photo) => (photo.uri === uri ? { ...photo, id } : photo)) }));
 
-  const submit = async () => {
+  /** Returns what is wrong with the answers, or an empty object if they were sent. */
+  const submit = async (): Promise<ToiletErrors> => {
+    if (isSending.current) return {};
     setHasTriedToSend(true);
     setServerError(null);
-    if (Object.keys(validate(draft)).length > 0) return;
+    const found = validate(draft);
+    if (Object.keys(found).length > 0) return found;
 
+    isSending.current = true;
     setIsSaving(true);
     try {
       const photoIds = await uploadPhotos(draft.photos, rememberUpload);
       await save(toRequest(draft, photoIds));
       onSaved();
+      return {};
     } catch (error) {
       setServerError(error);
+      return fieldErrorsOf(error);
     } finally {
+      isSending.current = false;
       setIsSaving(false);
     }
   };
 
   let message: string | undefined;
   if (Object.keys(mistakes).length > 0) {
-    message = 'A few answers are missing. They are marked in red.';
+    message = `Still needed: ${describeMissing(mistakes)}.`;
   } else if (serverError) {
     message = messageOf(serverError);
   }
