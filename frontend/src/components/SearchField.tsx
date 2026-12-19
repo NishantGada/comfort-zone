@@ -1,0 +1,44 @@
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+
+import { radius, spacing, theme, typography, TOUCH_SIZE } from '@/theme';
+
+import { Icon } from './Icon';
+
+type Props = Omit<TextInputProps, 'style'> & {
+  /** Read out by screen readers, since the field has no visible label. */
+  label: string;
+};
+
+export function SearchField({ label, ...rest }: Props) {
+  return (
+    <View style={styles.field}>
+      <Icon name="search-outline" size={18} color="textMuted" />
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={theme.colors.textMuted}
+        returnKeyType="search"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+        style={styles.input}
+        {...rest}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: theme.colors.surface,
+  },
+  input: {
+    flex: 1,
+    minHeight: TOUCH_SIZE + spacing.xs,
+    color: theme.colors.text,
+    fontSize: typography.body.fontSize,
+  },
+});
