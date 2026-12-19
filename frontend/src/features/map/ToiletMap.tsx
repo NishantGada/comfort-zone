@@ -83,6 +83,7 @@ export function ToiletMap({ center, radiusKm, pins, selectedId, showsUser, onSel
           key={pin.id}
           coordinate={pin.coordinates}
           accessibilityLabel={pin.title}
+          zIndex={pin.id === selectedId ? 1 : 0}
           pinColor={pin.id === selectedId ? theme.colors.star : theme.colors.primary}
           onPress={() => onSelect(pin.id)}
         />

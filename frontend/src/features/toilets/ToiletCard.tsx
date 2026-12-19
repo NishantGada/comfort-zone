@@ -17,9 +17,11 @@ type Props = {
   /** Shows where the listing is in the verification process. */
   showsStatus?: boolean;
   isSelected?: boolean;
+  /** Changes whenever the list is refreshed. */
+  refreshKey?: number;
 };
 
-export function ToiletCard({ toilet, showsStatus = false, isSelected = false }: Props) {
+export function ToiletCard({ toilet, showsStatus = false, isSelected = false, refreshKey }: Props) {
   const router = useRouter();
   const facts = [
     HYGIENE_LABELS[toilet.hygiene],
@@ -43,7 +45,12 @@ export function ToiletCard({ toilet, showsStatus = false, isSelected = false }: 
       accessibilityLabel={spokenLabel.filter(Boolean).join(', ')}
       onPress={() => router.push(`/toilet/${toilet.id}`)}
       style={({ pressed }) => [styles.card, isSelected && styles.selected, pressed && styles.pressed]}>
-      <Photo uri={toilet.coverPhotoUrl && photoUrl(toilet.coverPhotoUrl)} width={76} height={76} />
+      <Photo
+        uri={toilet.coverPhotoUrl && photoUrl(toilet.coverPhotoUrl)}
+        width={76}
+        height={76}
+        retryKey={refreshKey}
+      />
       <View style={styles.content}>
         <Text variant="label">{toilet.name}</Text>
         <View style={styles.row}>

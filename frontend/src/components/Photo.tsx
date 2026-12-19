@@ -11,14 +11,17 @@ type Props = {
   uri: string | null;
   width: DimensionValue;
   height: number;
+  /** A photo that failed is tried again when this changes. */
+  retryKey?: string | number;
   /** Leave out when the photo is decoration. */
   label?: string;
 };
 
 /** A photo that shows an icon when it is missing or can't be loaded. */
-export function Photo({ uri, width, height, label }: Props) {
-  const [failedUri, setFailedUri] = useState<string | null>(null);
-  const isMissing = uri === null || uri === failedUri;
+export function Photo({ uri, width, height, retryKey = '', label }: Props) {
+  const attempt = `${retryKey} ${uri}`;
+  const [failedAttempt, setFailedAttempt] = useState<string | null>(null);
+  const isMissing = uri === null || attempt === failedAttempt;
 
   return (
     <View style={[styles.frame, { width, height }]}>
@@ -32,7 +35,7 @@ export function Photo({ uri, width, height, label }: Props) {
           transition={150}
           accessible={label !== undefined}
           accessibilityLabel={label}
-          onError={() => setFailedUri(uri)}
+          onError={() => setFailedAttempt(attempt)}
         />
       )}
     </View>

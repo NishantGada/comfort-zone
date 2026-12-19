@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { HEADER_OVERLAP, ScreenHeader } from '@/components/ScreenHeader';
@@ -12,11 +12,12 @@ import { SearchHereButton } from '@/features/map/SearchHereButton';
 import { ToiletMap } from '@/features/map/ToiletMap';
 import type { Place } from '@/features/places/api';
 import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
-import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
+import { canSuggestPlaces, usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
 import { NoToiletsNearby } from '@/features/toilets/NoToiletsNearby';
 import { useToiletSearch } from '@/features/toilets/queries';
 import { ResultCount } from '@/features/toilets/ResultCount';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
+import { useKeyboardHeight } from '@/lib/useKeyboardHeight';
 import { radius, spacing, theme } from '@/theme';
 
 /** How far the map has to be dragged, as a share of the radius, before offering to search there. */
@@ -31,6 +32,12 @@ export default function NearbyScreen() {
   const [draggedTo, setDraggedTo] = useState<Coordinates | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const query = useToiletSearch(center && { center: center.coordinates, radiusKm, filters: NO_FILTERS });
+
+  const keyboardHeight = useKeyboardHeight();
+  const isChoosingPlace = canSuggestPlaces(text);
+
+  // A selected pin means nothing once the map shows another place.
+  useEffect(() => setSelectedId(null), [center]);
 
   const choosePlace = ({ name, detail, latitude, longitude }: Place) => {
     moveTo({ coordinates: { latitude, longitude }, name, detail });
@@ -69,44 +76,50 @@ export default function NearbyScreen() {
       </ScreenHeader>
 
       <View style={styles.body}>
-        {center ? (
-          <ToiletResults
-            query={query}
-            selectedId={selectedId}
-            scrollKey={`${center.coordinates.latitude},${center.coordinates.longitude}`}
-            top={
-              <View style={styles.top}>
-                <AreaSummary />
-                <View style={[styles.map, { height: Math.min(300, Math.max(180, windowHeight * 0.29)) }]}>
-                  <ToiletMap
-                    center={center.coordinates}
-                    radiusKm={radiusKm}
-                    pins={pins}
-                    selectedId={selectedId}
-                    showsUser={deviceCoordinates !== null}
-                    onSelect={setSelectedId}
-                    onDragged={setDraggedTo}
-                  />
-                  {isDraggedAway && <SearchHereButton onPress={searchDraggedArea} />}
+        {/* Screen readers should skip what the suggestions cover. */}
+        <View
+          style={styles.body}
+          accessibilityElementsHidden={isChoosingPlace}
+          importantForAccessibility={isChoosingPlace ? 'no-hide-descendants' : 'auto'}>
+          {center ? (
+            <ToiletResults
+              query={query}
+              selectedId={selectedId}
+              scrollKey={`${center.coordinates.latitude},${center.coordinates.longitude}`}
+              top={
+                <View style={styles.top}>
+                  <AreaSummary />
+                  <View style={[styles.map, { height: Math.min(300, Math.max(180, windowHeight * 0.29)) }]}>
+                    <ToiletMap
+                      center={center.coordinates}
+                      radiusKm={radiusKm}
+                      pins={pins}
+                      selectedId={selectedId}
+                      showsUser={deviceCoordinates !== null}
+                      onSelect={(id) => setSelectedId((current) => (current === id ? null : id))}
+                      onDragged={setDraggedTo}
+                    />
+                    {isDraggedAway && <SearchHereButton onPress={searchDraggedArea} />}
+                  </View>
+                  <ResultCount query={query} isSorted={selectedId === null} />
                 </View>
-                <ResultCount query={query} />
-              </View>
-            }
-            empty={<NoToiletsNearby title="No toilets here yet" hint="Look further away, or add one you know." />}
-          />
-        ) : (
-          <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-            <NoAreaYet />
-          </ScrollView>
-        )}
+              }
+              empty={<NoToiletsNearby />}
+            />
+          ) : (
+            <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+              <NoAreaYet />
+            </ScrollView>
+          )}
+        </View>
 
         {/* Covers the results rather than replacing them, so the map doesn't have to load again. */}
-        {text.trim() !== '' && (
+        {isChoosingPlace && (
           <ScrollView
             style={[StyleSheet.absoluteFill, styles.suggestions]}
-            contentContainerStyle={styles.page}
+            contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + keyboardHeight }]}
             keyboardShouldPersistTaps="handled"
-            automaticallyAdjustKeyboardInsets>
+            keyboardDismissMode="on-drag">
             <PlaceSuggestions suggestions={suggestions} onChoose={choosePlace} />
           </ScrollView>
         )}

@@ -57,7 +57,12 @@ export function ToiletMap({ center, radiusKm, pins, selectedId, onSelect, onDrag
       <View
         style={[
           styles.circle,
-          { width: diameter, height: diameter, borderRadius: diameter / 2, transform: [{ translateX: -diameter / 2 }, { translateY: -diameter / 2 }] },
+          {
+            width: diameter,
+            height: diameter,
+            borderRadius: diameter / 2,
+            transform: [{ translateX: -diameter / 2 }, { translateY: -diameter / 2 }],
+          },
           place(center),
         ]}
       />
@@ -67,7 +72,7 @@ export function ToiletMap({ center, radiusKm, pins, selectedId, onSelect, onDrag
           accessibilityRole="button"
           accessibilityLabel={title}
           onPress={() => onSelect(id)}
-          style={[styles.pin, place(coordinates)]}>
+          style={[styles.pin, place(coordinates), id === selectedId && styles.selected]}>
           <Icon name="location" size={32} color={id === selectedId ? 'star' : 'primary'} />
         </Pressable>
       ))}
@@ -82,5 +87,6 @@ const styles = StyleSheet.create({
   map: { backgroundColor: theme.colors.surfaceMuted, overflow: 'hidden' },
   circle: { position: 'absolute', borderWidth: 1, borderColor: theme.colors.primary },
   pin: { position: 'absolute', marginLeft: -16, marginTop: -32 },
+  selected: { zIndex: 1 },
   note: { position: 'absolute', left: 8, bottom: 4, fontSize: 11 },
 });

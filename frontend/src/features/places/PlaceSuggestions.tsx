@@ -20,7 +20,7 @@ type Props = {
 
 /** Places that match what someone is typing. */
 export function PlaceSuggestions({ suggestions, onChoose, limit, isQuiet = false }: Props) {
-  const { places, error, isLoading } = suggestions;
+  const { places, error, isLoading, retry } = suggestions;
 
   if (places && places.length > 0) {
     return (
@@ -50,7 +50,9 @@ export function PlaceSuggestions({ suggestions, onChoose, limit, isQuiet = false
   }
   if (isQuiet) return null;
   if (isLoading) return <Loading />;
-  if (error) return <Notice tone="danger" message={messageOf(error)} />;
+  if (error) {
+    return <Notice tone="danger" message={messageOf(error)} action={{ label: 'Try again', onPress: retry }} />;
+  }
   if (places) return <Notice tone="warning" message="No place matches that. Try adding the city." />;
   return null;
 }
