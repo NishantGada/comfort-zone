@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
 
 import { ApiError } from './apiClient';
 
@@ -11,3 +12,8 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+/** Refreshes old data when someone returns to the app. Browsers already do this by themselves. */
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+}

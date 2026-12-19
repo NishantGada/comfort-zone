@@ -1,4 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { Loading } from '@/components/Loading';
@@ -19,6 +21,18 @@ type Props = {
 /** A list of toilets, including what to show while loading, on errors and when empty. */
 export function ToiletResults({ query, emptyTitle, emptyMessage, showsStatus }: Props) {
   const retry = () => void query.refetch();
+
+  // Tabs stay open in the background, so catch up when someone comes back to one.
+  const latestQuery = useRef(query);
+  useEffect(() => {
+    latestQuery.current = query;
+  });
+  useFocusEffect(
+    useCallback(() => {
+      const { data, isStale, refetch } = latestQuery.current;
+      if (data && isStale) void refetch();
+    }, []),
+  );
 
   if (query.isPending) {
     return <Loading />;
