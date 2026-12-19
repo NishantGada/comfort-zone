@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -20,17 +21,17 @@ import { useToiletForm } from './useToiletForm';
 type Props = {
   initialDraft: ToiletDraft;
   toiletId?: string;
-  title?: string;
+  header?: ReactNode;
   onSaved: () => void;
 };
 
 /** Used both to add a toilet and to edit one that needs changes. */
-export function ToiletForm({ initialDraft, toiletId, title, onSaved }: Props) {
+export function ToiletForm({ initialDraft, toiletId, header, onSaved }: Props) {
   const { draft, errors, message, isSaving, change, submit } = useToiletForm({ initialDraft, toiletId, onSaved });
 
   return (
     <Screen
-      title={title}
+      header={header}
       footer={
         <View style={styles.footer}>
           {message && <Notice tone="danger" message={message} />}

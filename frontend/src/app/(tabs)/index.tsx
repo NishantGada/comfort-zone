@@ -1,17 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Text } from '@/components/Text';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { distanceKm } from '@/features/location/distance';
 import { LocationNotice } from '@/features/location/LocationNotice';
 import { RadiusPicker } from '@/features/location/RadiusPicker';
 import { UNNAMED_AREA, useSearchArea } from '@/features/location/SearchAreaProvider';
 import type { Coordinates } from '@/features/location/types';
 import { ToiletMap } from '@/features/map/ToiletMap';
-import { ratingLabel } from '@/features/toilets/labels';
+import { countLabel, ratingLabel } from '@/features/toilets/labels';
 import { useToiletSearch } from '@/features/toilets/queries';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
 import { radius, spacing, theme } from '@/theme';
@@ -36,11 +35,13 @@ export default function NearbyScreen() {
   }));
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.header}>
-        <Text variant="title" numberOfLines={1}>
-          Toilets near {centerName}
-        </Text>
+    <View style={styles.screen}>
+      <ScreenHeader
+        icon="location"
+        title={`Toilets near ${centerName}`}
+        subtitle={query.data && `${countLabel(query.data.length)} within ${radiusKm} km`}
+      />
+      <View style={styles.controls}>
         <LocationNotice />
       </View>
       <RadiusPicker />
@@ -67,13 +68,13 @@ export default function NearbyScreen() {
           emptyMessage="Try a larger radius, or add one you know about."
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm },
+  controls: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   map: {
     flex: 2,
     marginHorizontal: spacing.lg,

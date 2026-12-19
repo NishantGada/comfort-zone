@@ -4,25 +4,23 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { spacing, theme } from '@/theme';
 
-import { Text } from './Text';
-
 type Props = {
   children: ReactNode;
-  /** Shown at the top. Leave out on screens that have a navigation header. */
-  title?: string;
+  /** Stays at the top. Leave out on screens that have a navigation header. */
+  header?: ReactNode;
   /** Stays visible below the scrolling content. */
   footer?: ReactNode;
 };
 
 /** A scrolling page with the standard margins. */
-export function Screen({ children, title, footer }: Props) {
-  // The tab bar or navigation header already keeps clear of the other edge.
-  const edges: Edge[] = title ? ['top'] : ['bottom'];
+export function Screen({ children, header, footer }: Props) {
+  // Screens with a header are tabs, where the tab bar already keeps clear of the bottom edge.
+  const edges: Edge[] = header ? [] : ['bottom'];
   return (
     <SafeAreaView style={styles.fill} edges={edges}>
+      {header}
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {title && <Text variant="title">{title}</Text>}
           {children}
         </ScrollView>
         {footer && <View style={styles.footer}>{footer}</View>}

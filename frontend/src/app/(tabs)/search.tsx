@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ChipRow } from '@/components/ChipRow';
 import { Notice } from '@/components/Message';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
-import { TextField } from '@/components/TextField';
 import { findPlace } from '@/features/location/deviceLocation';
 import { RadiusPicker } from '@/features/location/RadiusPicker';
 import { useSearchArea } from '@/features/location/SearchAreaProvider';
@@ -48,29 +48,25 @@ export default function SearchScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.header}>
-        <Text variant="title">Search</Text>
-        <TextField
+    <View style={styles.screen}>
+      <ScreenHeader icon="search" title="Search" subtitle="By name or street, or around a place">
+        <SearchField
           label="Toilet name, street or place"
           placeholder="For example, Central Station"
-          returnKeyType="search"
-          autoCorrect={false}
-          clearButtonMode="while-editing"
           maxLength={100}
           value={text}
           onChangeText={changeText}
         />
         {text.trim() !== '' && (
           <Button
-            variant="secondary"
             icon="navigate-circle-outline"
             label={`Look around "${text.trim()}"`}
             onPress={() => void searchAroundPlace()}
           />
         )}
         {problem && <Notice tone="warning" message={problem} />}
-      </View>
+      </ScreenHeader>
+      <View style={styles.gap} />
       <ChipRow label="Filters">
         {QUICK_FILTERS.map(({ id, label }) => (
           <Chip key={id} label={label} isSelected={selected.includes(id)} onPress={() => toggle(id)} />
@@ -94,13 +90,13 @@ export default function SearchScreen() {
           emptyMessage="Try a larger radius or fewer filters."
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs, gap: spacing.md },
+  gap: { height: spacing.md },
   area: {
     flexDirection: 'row',
     alignItems: 'center',

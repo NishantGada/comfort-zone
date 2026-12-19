@@ -5,13 +5,16 @@ import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
 import { EmptyState } from '@/components/Message';
 import { Screen } from '@/components/Screen';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useSession } from '@/features/account/SessionProvider';
 import { SignInPrompt } from '@/features/account/SignInPrompt';
 import { useSearchArea } from '@/features/location/SearchAreaProvider';
 import { emptyDraft } from '@/features/toilets/form/toiletDraft';
 import { ToiletForm } from '@/features/toilets/form/ToiletForm';
 
-const TITLE = 'Add a toilet';
+const HEADER = (
+  <ScreenHeader icon="add" title="Add a toilet" subtitle="We check each one before it's listed" />
+);
 
 export default function AddScreen() {
   const router = useRouter();
@@ -24,17 +27,17 @@ export default function AddScreen() {
 
   if (!account) {
     return (
-      <Screen title={TITLE}>
+      <Screen header={HEADER}>
         <SignInPrompt
           title="Know a good one?"
-          message="Sign in to add it. We check every toilet before it appears in the app."
+          message="Sign in to add it, so others can find it too."
         />
       </Screen>
     );
   }
   if (isSent) {
     return (
-      <Screen title={TITLE}>
+      <Screen header={HEADER}>
         <EmptyState
           icon="checkmark-circle-outline"
           title="Thank you"
@@ -49,5 +52,5 @@ export default function AddScreen() {
   if (!isReady) {
     return <Loading />;
   }
-  return <ToiletForm title={TITLE} initialDraft={emptyDraft(center)} onSaved={() => setIsSent(true)} />;
+  return <ToiletForm header={HEADER} initialDraft={emptyDraft(center)} onSaved={() => setIsSent(true)} />;
 }

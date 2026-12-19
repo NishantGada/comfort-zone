@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Text } from '@/components/Text';
 import { useSession } from '@/features/account/SessionProvider';
 import { SignInPrompt } from '@/features/account/SignInPrompt';
@@ -18,7 +18,7 @@ export default function AccountScreen() {
 
   if (!account) {
     return (
-      <Screen title="Account">
+      <Screen header={<ScreenHeader icon="person" title="Account" />}>
         <SignInPrompt
           title="You're not signed in"
           message="You can look for toilets without an account. You need one to add or rate them."
@@ -27,17 +27,12 @@ export default function AccountScreen() {
     );
   }
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.header}>
-        <View style={styles.identity}>
-          <Text variant="title">{account.name}</Text>
-          <Text color="textMuted">{account.email}</Text>
-        </View>
+    <View style={styles.screen}>
+      <ScreenHeader icon="person" title={account.name} subtitle={account.email} />
+      <View style={styles.subheading}>
+        <Text variant="heading">Toilets you added</Text>
         <Button variant="plain" label="Sign out" onPress={signOut} />
       </View>
-      <Text variant="heading" style={styles.subheading}>
-        Toilets you added
-      </Text>
       <View style={styles.results}>
         <ToiletResults
           showsStatus
@@ -51,15 +46,19 @@ export default function AccountScreen() {
           <Button label="Add a toilet" onPress={() => router.navigate('/add')} />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  header: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: spacing.lg, paddingTop: spacing.md },
-  identity: { flex: 1 },
-  subheading: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  subheading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: spacing.lg,
+    paddingTop: spacing.sm,
+  },
   results: { flex: 1 },
   action: { padding: spacing.lg },
 });
