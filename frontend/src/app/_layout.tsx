@@ -35,7 +35,10 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="toilet/[id]/index" options={{ title: '' }} />
             <Stack.Screen name="toilet/[id]/edit" options={{ title: 'Edit toilet' }} />
-            <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
+            <Stack.Screen
+              name="sign-in"
+              options={{ title: '', presentation: 'fullScreenModal' }}
+            />
           </Stack>
         </SearchAreaProvider>
       </SessionProvider>

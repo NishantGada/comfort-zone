@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button';
@@ -6,12 +6,14 @@ import { Notice } from '@/components/Message';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
+import { TextLink } from '@/components/TextLink';
 import { useSession } from '@/features/account/SessionProvider';
 import { fieldErrorsOf, messageOf } from '@/lib/apiClient';
+import { useGoBack } from '@/lib/useGoBack';
 
 export default function SignInScreen() {
-  const router = useRouter();
-  const { signIn, register } = useSession();
+  const goBack = useGoBack();
+  const { signIn, register, wasSignedOut } = useSession();
   const [isNew, setIsNew] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -24,7 +26,7 @@ export default function SignInScreen() {
     setError(null);
     try {
       await (isNew ? register({ name, email, password }) : signIn({ email, password }));
-      router.back();
+      goBack();
     } catch (failure) {
       setError(failure);
     } finally {
@@ -35,12 +37,16 @@ export default function SignInScreen() {
   const errors = fieldErrorsOf(error);
   return (
     <Screen>
+      {/* iPhones show no back button on a screen that slides up. */}
+      <Stack.Screen options={{ headerLeft: () => <TextLink label="Close" onPress={goBack} /> }} />
       <Text variant="title">{isNew ? 'Create an account' : 'Welcome back'}</Text>
+      {wasSignedOut && <Notice tone="warning" message="You were signed out. Sign in to continue." />}
       {isNew && (
         <TextField
           label="Name"
           autoComplete="name"
           textContentType="name"
+          editable={!isSending}
           value={name}
           error={errors.name}
           onChangeText={setName}
@@ -53,6 +59,7 @@ export default function SignInScreen() {
         autoCorrect={false}
         keyboardType="email-address"
         textContentType="username"
+        editable={!isSending}
         value={email}
         error={errors.email}
         onChangeText={setEmail}
@@ -64,6 +71,7 @@ export default function SignInScreen() {
         textContentType={isNew ? 'newPassword' : 'password'}
         placeholder={isNew ? 'At least 8 characters' : undefined}
         secureTextEntry
+        editable={!isSending}
         value={password}
         error={errors.password}
         onChangeText={setPassword}
@@ -74,6 +82,7 @@ export default function SignInScreen() {
       <Button
         variant="plain"
         label={isNew ? 'I already have an account' : "I'm new here"}
+        isDisabled={isSending}
         onPress={() => {
           setIsNew(!isNew);
           setError(null);
