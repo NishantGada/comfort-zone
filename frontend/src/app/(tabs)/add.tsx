@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
@@ -18,6 +18,9 @@ export default function AddScreen() {
   const { account } = useSession();
   const { center, isReady } = useSearchArea();
   const [isSent, setIsSent] = useState(false);
+
+  // Coming back to this tab later starts a new listing.
+  useFocusEffect(useCallback(() => () => setIsSent(false), []));
 
   if (!account) {
     return (

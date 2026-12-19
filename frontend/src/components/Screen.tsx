@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { spacing, theme } from '@/theme';
 
@@ -16,8 +16,10 @@ type Props = {
 
 /** A scrolling page with the standard margins. */
 export function Screen({ children, title, footer }: Props) {
+  // The tab bar or navigation header already keeps clear of the other edge.
+  const edges: Edge[] = title ? ['top'] : ['bottom'];
   return (
-    <SafeAreaView style={styles.fill} edges={title ? ['top'] : []}>
+    <SafeAreaView style={styles.fill} edges={edges}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {title && <Text variant="title">{title}</Text>}

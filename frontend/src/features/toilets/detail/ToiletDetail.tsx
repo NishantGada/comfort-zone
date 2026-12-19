@@ -42,7 +42,12 @@ export function ToiletDetail({ toilet, statusContent, ratingContent, footer }: P
         </View>
         {statusContent}
       </View>
-      <Button icon="navigate-outline" label="Get directions" onPress={() => openDirections(details)} />
+      <Button
+        variant={isListed ? 'primary' : 'secondary'}
+        icon="navigate-outline"
+        label="Get directions"
+        onPress={() => openDirections(details)}
+      />
       <ToiletFacts details={details} features={toilet.features} />
       {isListed && (
         <Section title="Ratings">
