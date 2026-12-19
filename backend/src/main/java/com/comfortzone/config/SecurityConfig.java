@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/toilets/**", "/api/photos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/toilets/**", "/api/photos/**", "/api/places").permitAll()
                         .requestMatchers("/api/verification/**").hasRole("COMPANY")
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
