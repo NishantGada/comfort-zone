@@ -14,6 +14,8 @@ type SearchArea = {
   isAroundMe: boolean;
   radiusKm: number;
   locationStatus: LocationStatus;
+  /** True once the first attempt to find the phone has finished, whatever the result. */
+  isReady: boolean;
   setRadiusKm: (radiusKm: number) => void;
   moveTo: (center: Coordinates, name: string) => void;
   moveToMe: () => Promise<void>;
@@ -28,6 +30,7 @@ export function SearchAreaProvider({ children }: { children: ReactNode }) {
   const [center, setCenter] = useState<Center>({ coordinates: FALLBACK_COORDINATES, name: 'the map', isMe: false });
   const [radiusKm, setRadiusKm] = useState<number>(DEFAULT_RADIUS_KM);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('locating');
+  const [isReady, setIsReady] = useState(false);
 
   const moveToMe = useCallback(async () => {
     setLocationStatus('locating');
@@ -40,7 +43,7 @@ export function SearchAreaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void moveToMe();
+    void moveToMe().finally(() => setIsReady(true));
   }, [moveToMe]);
 
   const value = useMemo<SearchArea>(
@@ -50,11 +53,12 @@ export function SearchAreaProvider({ children }: { children: ReactNode }) {
       isAroundMe: center.isMe,
       radiusKm,
       locationStatus,
+      isReady,
       setRadiusKm,
       moveTo: (coordinates, name) => setCenter({ coordinates, name, isMe: false }),
       moveToMe,
     }),
-    [center, radiusKm, locationStatus, moveToMe],
+    [center, radiusKm, locationStatus, isReady, moveToMe],
   );
 
   return <SearchAreaContext value={value}>{children}</SearchAreaContext>;
