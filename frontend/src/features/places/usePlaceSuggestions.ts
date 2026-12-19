@@ -2,13 +2,20 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 
-import { placeApi } from './api';
+import { placeApi, type Place } from './api';
 
 const MIN_LENGTH = 3;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
+export type PlaceSuggestionsState = {
+  /** Undefined until there is an answer for the current text. */
+  places: Place[] | undefined;
+  error: Error | null;
+  isLoading: boolean;
+};
+
 /** Suggests places while someone types, once they pause. */
-export function usePlaceSuggestions(text: string) {
+export function usePlaceSuggestions(text: string): PlaceSuggestionsState {
   const typed = text.trim();
   const settled = useDebouncedValue(typed, 400);
   const isLongEnough = typed.length >= MIN_LENGTH;
