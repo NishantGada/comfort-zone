@@ -23,14 +23,15 @@ export function ScreenHeader({ title, subtitle, icon, children }: Props) {
     <View style={[styles.header, { paddingTop: top + spacing.md }]}>
       <View style={styles.row}>
         <View style={styles.words}>
-          <Text variant="title" numberOfLines={2}>
+          <Text variant="title" numberOfLines={3}>
             {title}
           </Text>
-          {subtitle && (
-            <Text variant="caption" color="textMuted" numberOfLines={2}>
+          {/* Phones crash on a bare empty string, so `&&` alone is not safe here. */}
+          {subtitle ? (
+            <Text variant="caption" color="textMuted" numberOfLines={3}>
               {subtitle}
             </Text>
-          )}
+          ) : null}
         </View>
         <TileMotif icon={icon} />
       </View>

@@ -4,25 +4,24 @@ import { Notice } from '@/components/Message';
 
 import { useSearchArea } from './SearchAreaProvider';
 
-/** Explains why results are not around the user, and how to fix it. */
+/** Explains why we can't look around the user, and what they can do instead. */
 export function LocationNotice() {
-  const { locationStatus, isAroundMe, moveToMe } = useSearchArea();
+  const { locationProblem, moveToMe } = useSearchArea();
 
-  if (isAroundMe) return null;
-  if (locationStatus === 'denied') {
+  if (locationProblem === 'denied') {
     return (
       <Notice
         tone="warning"
-        message="Location is off, so we can't look around you. You can still move the map to any area."
+        message="Location is off, so we can't look around you. You can still enter a place."
         action={{ label: 'Open settings', onPress: () => void Linking.openSettings() }}
       />
     );
   }
-  if (locationStatus === 'unavailable') {
+  if (locationProblem === 'unavailable') {
     return (
       <Notice
         tone="warning"
-        message="We couldn't find your location. You can still move the map to any area."
+        message="We couldn't find your location. You can still enter a place."
         action={{ label: 'Try again', onPress: () => void moveToMe() }}
       />
     );

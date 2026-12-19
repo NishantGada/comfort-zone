@@ -10,6 +10,7 @@ import { RadiusPicker } from '@/features/location/RadiusPicker';
 import { UNNAMED_AREA, useSearchArea } from '@/features/location/SearchAreaProvider';
 import type { Coordinates } from '@/features/location/types';
 import { ToiletMap } from '@/features/map/ToiletMap';
+import { PlaceField } from '@/features/places/PlaceField';
 import { countLabel, ratingLabel } from '@/features/toilets/labels';
 import { useToiletSearch } from '@/features/toilets/queries';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
@@ -21,12 +22,15 @@ const NO_FILTERS = {};
 
 export default function NearbyScreen() {
   const router = useRouter();
-  const { center, centerName, isAroundMe, radiusKm, locationStatus, isReady, moveTo, moveToMe } = useSearchArea();
-  const [mapCenter, setMapCenter] = useState<Coordinates>(center);
+  const { center, isAroundMe, deviceCoordinates, radiusKm, isReady, moveTo } = useSearchArea();
+  const { coordinates } = center;
+  const [mapMove, setMapMove] = useState<{ from: Coordinates; to: Coordinates } | null>(null);
   // Wait for the phone's location, so the first results are not for the wrong place.
-  const query = useToiletSearch({ center, radiusKm, filters: NO_FILTERS }, isReady);
+  const query = useToiletSearch({ center: coordinates, radiusKm, filters: NO_FILTERS }, isReady);
 
-  const hasMapMoved = distanceKm(center, mapCenter) > radiusKm * MOVED_SHARE;
+  // Ignore moves made around an earlier place, since the map is about to follow the new one.
+  const mapCenter = mapMove?.from === coordinates ? mapMove.to : coordinates;
+  const hasMapMoved = distanceKm(coordinates, mapCenter) > radiusKm * MOVED_SHARE;
   const pins = (query.data ?? []).map((toilet) => ({
     id: toilet.id,
     coordinates: { latitude: toilet.latitude, longitude: toilet.longitude },
@@ -34,30 +38,35 @@ export default function NearbyScreen() {
     subtitle: `Rated ${ratingLabel(toilet.ratingAverage, toilet.ratingCount)}`,
   }));
 
+  const count = query.data && `${countLabel(query.data.length)} within ${radiusKm} km`;
+
   return (
     <View style={styles.screen}>
       <ScreenHeader
         icon="location"
-        title={`Toilets near ${centerName}`}
-        subtitle={query.data && `${countLabel(query.data.length)} within ${radiusKm} km`}
-      />
+        title={isAroundMe ? 'Toilets near you' : `Near ${center.name}`}
+        subtitle={[center.detail, count].filter(Boolean).join('\n')}>
+        <PlaceField />
+      </ScreenHeader>
       <View style={styles.controls}>
         <LocationNotice />
       </View>
       <RadiusPicker />
       <View style={styles.map}>
         <ToiletMap
-          center={center}
+          center={coordinates}
           radiusKm={radiusKm}
           pins={pins}
-          showsUser={locationStatus === 'found'}
-          onMoved={setMapCenter}
+          showsUser={deviceCoordinates !== null}
+          onMoved={(to) => setMapMove({ from: coordinates, to })}
           onOpenPin={(id) => router.push(`/toilet/${id}`)}
         />
         <View style={styles.mapActions}>
-          {hasMapMoved && <Button label="Search this area" onPress={() => moveTo(mapCenter, UNNAMED_AREA)} />}
-          {!isAroundMe && locationStatus === 'found' && (
-            <Button icon="locate-outline" label="Back to me" onPress={() => void moveToMe()} />
+          {hasMapMoved && (
+            <Button
+              label="Search this area"
+              onPress={() => moveTo({ coordinates: mapCenter, name: UNNAMED_AREA })}
+            />
           )}
         </View>
       </View>
@@ -87,8 +96,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: spacing.md,
     alignSelf: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
   },
   results: { flex: 3 },
 });

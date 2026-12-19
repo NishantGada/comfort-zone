@@ -19,7 +19,7 @@ const HEADER = (
 export default function AddScreen() {
   const router = useRouter();
   const { account } = useSession();
-  const { center, isReady } = useSearchArea();
+  const { center, deviceCoordinates, isReady } = useSearchArea();
   const [isSent, setIsSent] = useState(false);
 
   // Coming back to this tab later starts a new listing.
@@ -52,5 +52,7 @@ export default function AddScreen() {
   if (!isReady) {
     return <Loading />;
   }
-  return <ToiletForm header={HEADER} initialDraft={emptyDraft(center)} onSaved={() => setIsSent(true)} />;
+  // People usually add a toilet they are at, even if they were just looking somewhere else.
+  const start = deviceCoordinates ?? center.coordinates;
+  return <ToiletForm header={HEADER} initialDraft={emptyDraft(start)} onSaved={() => setIsSent(true)} />;
 }

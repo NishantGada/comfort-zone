@@ -1,51 +1,38 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ChipRow } from '@/components/ChipRow';
-import { Notice } from '@/components/Message';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
-import { findPlace } from '@/features/location/deviceLocation';
+import { LocationNotice } from '@/features/location/LocationNotice';
 import { RadiusPicker } from '@/features/location/RadiusPicker';
 import { useSearchArea } from '@/features/location/SearchAreaProvider';
+import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
+import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
 import { combineFilters, QUICK_FILTERS, type QuickFilterId } from '@/features/toilets/filters';
 import { useToiletSearch } from '@/features/toilets/queries';
 import { ToiletResults } from '@/features/toilets/ToiletResults';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { spacing, theme } from '@/theme';
 
+/** Keeps room for the toilets that match the text. */
+const MAX_PLACES = 2;
+
 export default function SearchScreen() {
-  const { center, centerName, isAroundMe, radiusKm, locationStatus, isReady, moveTo, moveToMe } = useSearchArea();
+  const { center, isAroundMe, radiusKm, isReady, moveToMe } = useSearchArea();
   const [text, setText] = useState('');
   const [selected, setSelected] = useState<QuickFilterId[]>([]);
-  const [problem, setProblem] = useState<string>();
+  const { places } = usePlaceSuggestions(text);
   const settledText = useDebouncedValue(text.trim());
   const query = useToiletSearch(
-    { center, radiusKm, filters: { ...combineFilters(selected), text: settledText } },
+    { center: center.coordinates, radiusKm, filters: { ...combineFilters(selected), text: settledText } },
     isReady,
   );
 
-  const changeText = (newText: string) => {
-    setText(newText);
-    setProblem(undefined);
-  };
-
   const toggle = (id: QuickFilterId) =>
     setSelected((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
-
-  const searchAroundPlace = async () => {
-    const name = text.trim();
-    const place = await findPlace(name).catch(() => null);
-    if (!place) {
-      setProblem(`We couldn't find a place called "${name}".`);
-      return;
-    }
-    moveTo(place, name);
-    changeText('');
-  };
 
   return (
     <View style={styles.screen}>
@@ -55,16 +42,12 @@ export default function SearchScreen() {
           placeholder="For example, Central Station"
           maxLength={100}
           value={text}
-          onChangeText={changeText}
+          onChangeText={setText}
         />
-        {text.trim() !== '' && (
-          <Button
-            icon="navigate-circle-outline"
-            label={`Look around "${text.trim()}"`}
-            onPress={() => void searchAroundPlace()}
-          />
+        {places && places.length > 0 && (
+          <PlaceSuggestions places={places.slice(0, MAX_PLACES)} onChosen={() => setText('')} />
         )}
-        {problem && <Notice tone="warning" message={problem} />}
+        <LocationNotice />
       </ScreenHeader>
       <View style={styles.gap} />
       <ChipRow label="Filters">
@@ -74,10 +57,16 @@ export default function SearchScreen() {
       </ChipRow>
       <View style={styles.area}>
         <Text variant="label" numberOfLines={1} style={styles.areaName}>
-          Within {radiusKm} km of {centerName}
+          Within {radiusKm} km of {center.name}
         </Text>
-        {!isAroundMe && locationStatus !== 'denied' && (
-          <Text variant="label" color="primary" accessibilityRole="button" onPress={() => void moveToMe()}>
+        {!isAroundMe && (
+          <Text
+            variant="label"
+            color="primary"
+            accessibilityRole="button"
+            numberOfLines={1}
+            onPress={() => void moveToMe()}
+            style={styles.areaLink}>
             Use my location
           </Text>
         )}
@@ -107,5 +96,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   areaName: { flexShrink: 1 },
+  areaLink: { flexShrink: 0 },
   results: { flex: 1 },
 });
