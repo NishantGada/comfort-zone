@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import com.comfortzone.account.Viewer;
 import com.comfortzone.photo.Photo;
 import com.comfortzone.photo.PhotoResponse;
+import com.comfortzone.rating.MyRating;
 
 /** Converts stored listings into what the app receives. */
 @Component
@@ -31,10 +32,10 @@ public class ToiletMapper {
                 toilet.getStatus(), toilet.getRejectionReason());
     }
 
-    public ToiletResponse toResponse(Toilet toilet, Viewer viewer, Integer myStars) {
+    public ToiletResponse toResponse(Toilet toilet, Viewer viewer, MyRating myRating) {
         return new ToiletResponse(toilet.getId(), toilet.getDetails(), Set.copyOf(toilet.getFeatures()),
                 toilet.getPhotos().stream().map(PhotoResponse::from).toList(),
-                toilet.getRatingAverage(), toilet.getRatingCount(), myStars,
+                toilet.getRatingAverage(), toilet.getRatingCount(), myRating,
                 toilet.getStatus(), toilet.getRejectionReason(), toilet.getSubmittedAt(),
                 viewer.isCompany() ? toilet.getSubmittedBy().getName() : null,
                 viewer.is(toilet.getSubmittedBy()), toilet.getVersion());

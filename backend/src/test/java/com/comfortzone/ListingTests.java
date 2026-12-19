@@ -39,7 +39,7 @@ class ListingTests {
         api.getJson("/api/toilets/" + id, contributor)
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.mine").value(true))
-                .andExpect(jsonPath("$.myStars").value(4))
+                .andExpect(jsonPath("$.myRating.stars").value(4))
                 .andExpect(jsonPath("$.submittedByName").value(nullValue()));
         api.getJson("/api/toilets/" + id, company).andExpect(jsonPath("$.submittedByName").value("Asha Tester"));
 
@@ -104,7 +104,8 @@ class ListingTests {
         api.getJson("/api/toilets/" + id, stranger)
                 .andExpect(jsonPath("$.ratingAverage").value(2.5))
                 .andExpect(jsonPath("$.ratingCount").value(2))
-                .andExpect(jsonPath("$.myStars").value(1));
+                .andExpect(jsonPath("$.myRating.stars").value(1))
+                .andExpect(jsonPath("$.myRating.comment").value("No soap"));
         api.getJson("/api/toilets/" + id + "/ratings", null)
                 .andExpect(jsonPath("$[0].comment").value("No soap"))
                 .andExpect(jsonPath("$[0].authorName").value("Ben"));

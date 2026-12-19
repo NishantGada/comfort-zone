@@ -54,13 +54,14 @@ public class RatingService {
         return ratings.findTop50ByToiletIdOrderByRatedAtDesc(toiletId).stream().map(RatingResponse::from).toList();
     }
 
-    /** The viewer's own stars, or null if they have not rated this toilet. */
+    /** The viewer's own rating, or null if they have not rated this toilet. */
     @Transactional(readOnly = true)
-    public Integer findStars(UUID toiletId, Viewer viewer) {
+    public MyRating findMine(UUID toiletId, Viewer viewer) {
         if (viewer.accountId() == null) {
             return null;
         }
-        return ratings.findByToiletIdAndAccountId(toiletId, viewer.accountId()).map(Rating::getStars).orElse(null);
+        return ratings.findByToiletIdAndAccountId(toiletId, viewer.accountId())
+                .map(rating -> new MyRating(rating.getStars(), rating.getComment())).orElse(null);
     }
 
     private static NotFoundException toiletNotFound() {

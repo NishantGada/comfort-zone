@@ -2,8 +2,10 @@ package com.comfortzone.place;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -65,7 +67,12 @@ public class PhotonPlaceFinder implements PlaceFinder {
                     .uri("/api/?q={text}&limit={limit}&lang=en", text, MAX_RESULTS)
                     .retrieve()
                     .body(Answer.class);
-            return answer.features().stream().map(this::toPlace).distinct().toList();
+            // Two entries that read the same would be impossible to choose between.
+            Set<String> seen = new HashSet<>();
+            return answer.features().stream()
+                    .map(this::toPlace)
+                    .filter(place -> seen.add(place.name() + "|" + place.detail()))
+                    .toList();
         } catch (RestClientException e) {
             throw new UnavailableException("Place search isn't working right now. Please try again soon.", e);
         }

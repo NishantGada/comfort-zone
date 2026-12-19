@@ -82,7 +82,7 @@ public class ToiletService {
     }
 
     private ToiletResponse toResponse(Toilet toilet, Viewer viewer) {
-        return mapper.toResponse(toilet, viewer, ratingService.findStars(toilet.getId(), viewer));
+        return mapper.toResponse(toilet, viewer, ratingService.findMine(toilet.getId(), viewer));
     }
 
     private static NotFoundException notFound() {

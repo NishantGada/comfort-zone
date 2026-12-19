@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.comfortzone.photo.PhotoResponse;
+import com.comfortzone.rating.MyRating;
 
 /** The full listing. */
 public record ToiletResponse(
@@ -16,7 +17,7 @@ public record ToiletResponse(
         double ratingAverage,
         int ratingCount,
         /** The viewer's own rating, or null if they have not rated it. */
-        Integer myStars,
+        MyRating myRating,
         ToiletStatus status,
         String rejectionReason,
         Instant submittedAt,
