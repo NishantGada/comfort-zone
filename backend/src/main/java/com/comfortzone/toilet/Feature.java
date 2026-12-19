@@ -1,0 +1,18 @@
+package com.comfortzone.toilet;
+
+public enum Feature {
+    WOMENS_SECTION,
+    MENS_SECTION,
+    ALL_GENDER,
+    WHEELCHAIR_ACCESS,
+    BABY_CHANGING,
+    WESTERN_SEAT,
+    SQUAT_SEAT,
+    RUNNING_WATER,
+    SOAP,
+    TOILET_PAPER,
+    SANITARY_BIN,
+    GOOD_LIGHTING,
+    WORKING_LOCKS,
+    OPEN_24_HOURS
+}
