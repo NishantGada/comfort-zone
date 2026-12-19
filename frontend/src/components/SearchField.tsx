@@ -18,6 +18,7 @@ export function SearchField({ label, isBusy = false, ...rest }: Props) {
         accessibilityLabel={label}
         placeholderTextColor={theme.colors.textMuted}
         returnKeyType="search"
+        maxFontSizeMultiplier={1.4}
         autoCorrect={false}
         clearButtonMode="while-editing"
         style={styles.input}

@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@/theme';
 
 import { Text } from './Text';
 
+type Props = { title: string; children: ReactNode; onLayout?: ViewProps['onLayout'] };
+
 /** A titled block of related content. */
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children, onLayout }: Props) {
   return (
-    <View style={styles.section}>
+    <View style={styles.section} onLayout={onLayout}>
       <Text variant="heading">{title}</Text>
       {children}
     </View>

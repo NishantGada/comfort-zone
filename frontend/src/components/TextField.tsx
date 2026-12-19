@@ -17,6 +17,7 @@ export function TextField({ label, error, multiline, ...rest }: Props) {
         accessibilityLabel={label}
         placeholderTextColor={theme.colors.textMuted}
         multiline={multiline}
+        maxFontSizeMultiplier={1.6}
         style={[styles.input, multiline && styles.multiline, error && styles.invalid]}
         {...rest}
       />
