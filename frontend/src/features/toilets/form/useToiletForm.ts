@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { uploadPhotos } from '@/features/photos/uploadPhotos';
-import { fieldErrorsOf, messageOf } from '@/lib/apiClient';
+import { fieldErrorsOf, isSignedOutError, messageOf } from '@/lib/apiClient';
 
 import { useSaveToilet } from '../queries';
 import { describeMissing, toRequest, validate, type ToiletDraft, type ToiletErrors } from './toiletDraft';
@@ -52,7 +52,8 @@ export function useToiletForm({ initialDraft, toiletId, onSaved }: Options) {
       onSaved();
       return {};
     } catch (error) {
-      setServerError(error);
+      // Being signed out has its own message, with a way to sign in again.
+      if (!isSignedOutError(error)) setServerError(error);
       return fieldErrorsOf(error);
     } finally {
       isSending.current = false;

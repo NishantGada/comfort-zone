@@ -10,10 +10,13 @@ import { spacing, theme } from '@/theme';
 import { useRatings } from '../queries';
 
 export function RatingList({ toiletId }: { toiletId: string }) {
-  const { data: ratings, isPending, error } = useRatings(toiletId);
+  const { data: ratings, isPending, error, refetch } = useRatings(toiletId);
 
   if (isPending) return <Loading />;
-  if (error) return <Notice tone="danger" message={messageOf(error)} />;
+  if (error) {
+    const retry = { label: 'Try again', onPress: () => void refetch() };
+    return <Notice tone="danger" message={messageOf(error)} action={retry} />;
+  }
 
   return (
     <View>

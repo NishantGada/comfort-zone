@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Message';
@@ -10,6 +11,15 @@ import { TextLink } from '@/components/TextLink';
 import { useSession } from '@/features/account/SessionProvider';
 import { fieldErrorsOf, messageOf } from '@/lib/apiClient';
 import { useGoBack } from '@/lib/useGoBack';
+import { spacing } from '@/theme';
+
+function CloseButton({ onPress }: { onPress: () => void }) {
+  return (
+    <View style={{ paddingHorizontal: spacing.sm }}>
+      <TextLink label="Close" onPress={onPress} />
+    </View>
+  );
+}
 
 export default function SignInScreen() {
   const goBack = useGoBack();
@@ -38,7 +48,7 @@ export default function SignInScreen() {
   return (
     <Screen>
       {/* iPhones show no back button on a screen that slides up. */}
-      <Stack.Screen options={{ headerLeft: () => <TextLink label="Close" onPress={goBack} /> }} />
+      <Stack.Screen options={{ headerLeft: () => <CloseButton onPress={goBack} /> }} />
       <Text variant="title">{isNew ? 'Create an account' : 'Welcome back'}</Text>
       {wasSignedOut && <Notice tone="warning" message="You were signed out. Sign in to continue." />}
       {isNew && (

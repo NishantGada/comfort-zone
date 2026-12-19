@@ -1,6 +1,8 @@
 import { API_URL } from './config';
 
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 10_000;
+/** Photos take longer on a slow connection. */
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 /** An error whose message can be shown to the user as it is. */
 export class ApiError extends Error {
@@ -53,7 +55,8 @@ export async function request<T>(path: string, { method = 'GET', body }: Request
 
 async function send(path: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeout = init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
     return await fetch(API_URL + path, { ...init, signal: controller.signal });
   } catch {
@@ -67,6 +70,10 @@ async function toApiError(response: Response): Promise<ApiError> {
   const problem = await response.json().catch(() => null);
   const fallback = response.status === 401 ? 'Please sign in again.' : 'Something went wrong. Please try again.';
   return new ApiError(problem?.detail ?? fallback, response.status, problem?.fieldErrors);
+}
+
+export function isSignedOutError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
 }
 
 export function messageOf(error: unknown): string {

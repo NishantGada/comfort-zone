@@ -1,16 +1,9 @@
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { ReactNode, Ref } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useIsKeyboardOpen } from '@/lib/useIsKeyboardOpen';
+import { useKeyboardHeight } from '@/lib/useKeyboardHeight';
 import { spacing, theme } from '@/theme';
 
 import { HEADER_OVERLAP } from './ScreenHeader';
@@ -21,21 +14,27 @@ type Props = {
   header?: ReactNode;
   /** Stays visible below the scrolling content. */
   footer?: ReactNode;
-  /** Gives long forms more room. Don't use it when the footer itself has a text field. */
-  hidesFooterWhileTyping?: boolean;
+  /** Set this when the footer contains a text field, which then has to stay above the keyboard. */
+  footerHasField?: boolean;
   scrollRef?: Ref<ScrollViewInstance>;
 };
 
 /** A scrolling page with the standard margins, which keeps its content clear of the keyboard. */
-export function Screen({ children, header, footer, hidesFooterWhileTyping = false, scrollRef }: Props) {
+export function Screen({ children, header, footer, footerHasField = false, scrollRef }: Props) {
   const insets = useSafeAreaInsets();
   const navigationHeaderHeight = useHeaderHeight();
-  const isKeyboardOpen = useIsKeyboardOpen();
+  const isKeyboardOpen = useKeyboardHeight() > 0;
 
   // Tabs have their own header, and their tab bar already keeps clear of the bottom edge.
   const isTab = header !== undefined;
   const bottomInset = isTab || isKeyboardOpen ? 0 : insets.bottom;
-  const showsFooter = footer !== undefined && !(hidesFooterWhileTyping && isKeyboardOpen);
+
+  // On iPhones the scroll view makes room for the keyboard and scrolls to the field being edited.
+  // Where it can't, the whole page shrinks instead. Doing both would leave a gap.
+  const isIos = Platform.OS === 'ios';
+  const shrinksPage = !isIos || footerHasField;
+  // When the page shrinks, a footer without a field would only take space from the form.
+  const showsFooter = footer !== undefined && (isIos || footerHasField || !isKeyboardOpen);
 
   return (
     <View style={styles.fill}>
@@ -43,12 +42,14 @@ export function Screen({ children, header, footer, hidesFooterWhileTyping = fals
       <KeyboardAvoidingView
         style={styles.fill}
         behavior="padding"
+        enabled={shrinksPage}
         // The navigation header sits outside this view, so its height has to be added.
         keyboardVerticalOffset={isTab ? 0 : navigationHeaderHeight}>
         <ScrollView
           ref={scrollRef}
+          automaticallyAdjustKeyboardInsets={!shrinksPage}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardDismissMode={isIos ? 'interactive' : 'on-drag'}
           contentContainerStyle={[
             styles.content,
             isTab && styles.belowHeader,

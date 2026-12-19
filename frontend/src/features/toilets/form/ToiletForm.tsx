@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { Notice } from '@/components/Message';
 import { Screen } from '@/components/Screen';
+import { HEADER_OVERLAP } from '@/components/ScreenHeader';
 import { Section } from '@/components/Section';
 import { StarInput } from '@/components/Stars';
 import { Text } from '@/components/Text';
@@ -51,13 +52,18 @@ export function ToiletForm({ initialDraft, toiletId, header, intro, onSaved }: P
     positions.current[name] = event.nativeEvent.layout.y;
   };
 
+  const scrollTo = (y: number) => {
+    const covered = header ? HEADER_OVERLAP : 0;
+    scroll.current?.scrollTo({ y: Math.max(0, y - covered - spacing.lg), animated: true });
+  };
+
   // Bring the first mistake into view, since it can be several screens away. This waits for the
   // message below the form to appear, because that changes how far the form can scroll.
   const [found, setFound] = useState<ToiletErrors>({});
   useEffect(() => {
     if (Object.keys(found).length === 0) return;
-    const y = positions.current[sectionOf(found)] ?? 0;
-    scroll.current?.scrollTo({ y: Math.max(0, y - spacing.xl), animated: true });
+    scrollTo(positions.current[sectionOf(found)] ?? 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found]);
 
   const send = async () => setFound(await submit());
@@ -66,7 +72,6 @@ export function ToiletForm({ initialDraft, toiletId, header, intro, onSaved }: P
     <Screen
       header={header}
       scrollRef={scroll}
-      hidesFooterWhileTyping
       footer={
         <View style={styles.footer}>
           {wasSignedOut ? (
@@ -94,6 +99,7 @@ export function ToiletForm({ initialDraft, toiletId, header, intro, onSaved }: P
           error={errors.latitude ?? errors.longitude ?? errors.address}
           onMove={(coordinates) => change({ coordinates })}
           onAddressChange={(address) => change({ address })}
+          onSearchFocus={(offset) => scrollTo((positions.current.location ?? 0) + offset)}
         />
       </View>
 
@@ -104,7 +110,9 @@ export function ToiletForm({ initialDraft, toiletId, header, intro, onSaved }: P
           isPreparing={isPreparingPhotos}
           onPreparingChange={setIsPreparingPhotos}
           onAdd={(added) => change(({ photos }) => ({ photos: [...photos, ...added] }))}
-          onRemove={(removed) => change(({ photos }) => ({ photos: photos.filter((photo) => photo.uri !== removed.uri) }))}
+          onRemove={(removed) =>
+            change(({ photos }) => ({ photos: photos.filter((photo) => photo.uri !== removed.uri) }))
+          }
         />
       </Section>
 

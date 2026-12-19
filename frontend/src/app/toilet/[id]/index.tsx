@@ -57,9 +57,14 @@ function LoadedToilet({ toilet }: { toilet: Toilet }) {
           // Starts again for another person.
           <RatingForm key={account.id} toiletId={toilet.id} myRating={toilet.myRating} />
         ) : (
-          <Button variant="secondary" label={wasSignedOut ? 'You were signed out. Sign in again' : 'Sign in to rate it'} onPress={() => router.push('/sign-in')} />
+          <Button
+            variant="secondary"
+            label={wasSignedOut ? 'You were signed out. Sign in again' : 'Sign in to rate it'}
+            onPress={() => router.push('/sign-in')}
+          />
         )
       }
+      footerHasField={isCompany && isPending}
       footer={
         isCompany && isPending ? (
           <DecisionPanel toilet={toilet} onDecided={goBack} />

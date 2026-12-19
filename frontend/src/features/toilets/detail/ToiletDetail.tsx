@@ -23,14 +23,15 @@ type Props = {
   /** Lets the viewer add their own rating. */
   ratingContent?: ReactNode;
   footer?: ReactNode;
+  footerHasField?: boolean;
 };
 
-export function ToiletDetail({ toilet, statusContent, ratingContent, footer }: Props) {
+export function ToiletDetail({ toilet, statusContent, ratingContent, footer, footerHasField }: Props) {
   const { details } = toilet;
   const isListed = toilet.status === 'APPROVED';
 
   return (
-    <Screen footer={footer}>
+    <Screen footer={footer} footerHasField={footerHasField}>
       <PhotoStrip photos={toilet.photos} />
       <View style={styles.heading}>
         {!isListed && <StatusBadge status={toilet.status} />}

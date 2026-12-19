@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontSize: typography.body.fontSize,
   },
-  multiline: { minHeight: 96, textAlignVertical: 'top' },
+  // Long text scrolls inside the field instead of pushing buttons off the screen.
+  multiline: { minHeight: 96, maxHeight: 140, textAlignVertical: 'top' },
   invalid: { borderColor: theme.colors.danger },
 });

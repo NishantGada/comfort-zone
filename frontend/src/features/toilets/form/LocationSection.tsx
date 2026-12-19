@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Message';
@@ -7,12 +7,15 @@ import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { describePlace, getDeviceCoordinates, LocationDeniedError } from '@/features/location/deviceLocation';
+import { distanceKm } from '@/features/location/distance';
 import type { Coordinates } from '@/features/location/types';
 import { LocationPicker } from '@/features/map/LocationPicker';
 import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
-import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
+import { canSuggestPlaces, usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
 import { openAppSettings } from '@/lib/openAppSettings';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
+
+const NOTICEABLE_MOVE_KM = 0.01;
 
 type Props = {
   /** Null until a starting point is known. */
@@ -21,9 +24,11 @@ type Props = {
   error?: string;
   onMove: (coordinates: Coordinates) => void;
   onAddressChange: (address: string) => void;
+  /** Called with the search field's distance from the top of this section, to make room below it. */
+  onSearchFocus: (offset: number) => void;
 };
 
-export function LocationSection({ coordinates, address, error, onMove, onAddressChange }: Props) {
+export function LocationSection({ coordinates, address, error, onMove, onAddressChange, onSearchFocus }: Props) {
   const [placeText, setPlaceText] = useState('');
   const suggestions = usePlaceSuggestions(placeText);
   const [isLocating, setIsLocating] = useState(false);
@@ -32,6 +37,7 @@ export function LocationSection({ coordinates, address, error, onMove, onAddress
   const [isSuggesting, setIsSuggesting] = useState(address === '');
   const settled = useDebouncedValue(coordinates, 800);
 
+  const searchOffset = useRef(0);
   const latestCoordinates = useRef(coordinates);
   useEffect(() => {
     latestCoordinates.current = coordinates;
@@ -57,8 +63,11 @@ export function LocationSection({ coordinates, address, error, onMove, onAddress
     setProblem(null);
     try {
       const found = await getDeviceCoordinates('exact');
-      // If the map was moved meanwhile, that choice is the newer one.
-      if (latestCoordinates.current === before) onMove(found);
+      // If someone moved the map meanwhile, that choice is the newer one. The map also reports
+      // tiny moves of its own, which don't count.
+      const now = latestCoordinates.current;
+      const wasMoved = before && now && distanceKm(before, now) > NOTICEABLE_MOVE_KM;
+      if (!wasMoved) onMove(found);
     } catch (failure) {
       setProblem(failure instanceof LocationDeniedError ? 'denied' : 'unavailable');
     } finally {
@@ -85,14 +94,23 @@ export function LocationSection({ coordinates, address, error, onMove, onAddress
       {problem === 'unavailable' && (
         <Notice tone="warning" message="We couldn't find your location. Search for the place instead." />
       )}
-      <TextField
-        label="Or search for the place"
-        placeholder="A street, station or park"
-        maxLength={200}
-        value={placeText}
-        onChangeText={setPlaceText}
-      />
-      {placeText.trim() !== '' && (
+      <View
+        onLayout={({ nativeEvent }) => {
+          searchOffset.current = nativeEvent.layout.y;
+        }}>
+        <TextField
+          label="Or search for the place"
+          placeholder="A street, station or park"
+          maxLength={200}
+          value={placeText}
+          onFocus={() => onSearchFocus(searchOffset.current)}
+          onChangeText={(text) => {
+            setPlaceText(text);
+            setProblem(null);
+          }}
+        />
+      </View>
+      {canSuggestPlaces(placeText) && (
         <PlaceSuggestions
           suggestions={suggestions}
           onChoose={({ latitude, longitude }) => {
