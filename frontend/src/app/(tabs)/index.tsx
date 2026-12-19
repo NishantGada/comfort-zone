@@ -8,7 +8,7 @@ import { Text } from '@/components/Text';
 import { distanceKm } from '@/features/location/distance';
 import { LocationNotice } from '@/features/location/LocationNotice';
 import { RadiusPicker } from '@/features/location/RadiusPicker';
-import { useSearchArea } from '@/features/location/SearchAreaProvider';
+import { UNNAMED_AREA, useSearchArea } from '@/features/location/SearchAreaProvider';
 import type { Coordinates } from '@/features/location/types';
 import { ToiletMap } from '@/features/map/ToiletMap';
 import { ratingLabel } from '@/features/toilets/labels';
@@ -54,7 +54,7 @@ export default function NearbyScreen() {
           onOpenPin={(id) => router.push(`/toilet/${id}`)}
         />
         <View style={styles.mapActions}>
-          {hasMapMoved && <Button label="Search this area" onPress={() => moveTo(mapCenter, 'the map')} />}
+          {hasMapMoved && <Button label="Search this area" onPress={() => moveTo(mapCenter, UNNAMED_AREA)} />}
           {!isAroundMe && locationStatus === 'found' && (
             <Button icon="locate-outline" label="Back to me" onPress={() => void moveToMe()} />
           )}

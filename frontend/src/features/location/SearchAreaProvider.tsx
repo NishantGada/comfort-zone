@@ -21,13 +21,16 @@ type SearchArea = {
   moveToMe: () => Promise<void>;
 };
 
+/** Used when the centre is just a spot on the map. */
+export const UNNAMED_AREA = 'this area';
+
 type Center = { coordinates: Coordinates; name: string; isMe: boolean };
 
 const SearchAreaContext = createContext<SearchArea | null>(null);
 
 /** The place and radius being searched, shared by the Nearby and Search tabs. */
 export function SearchAreaProvider({ children }: { children: ReactNode }) {
-  const [center, setCenter] = useState<Center>({ coordinates: FALLBACK_COORDINATES, name: 'the map', isMe: false });
+  const [center, setCenter] = useState<Center>({ coordinates: FALLBACK_COORDINATES, name: UNNAMED_AREA, isMe: false });
   const [radiusKm, setRadiusKm] = useState<number>(DEFAULT_RADIUS_KM);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('locating');
   const [isReady, setIsReady] = useState(false);

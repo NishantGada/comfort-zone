@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { ChipRow } from '@/components/ChipRow';
 import { Notice } from '@/components/Message';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
@@ -69,21 +70,21 @@ export default function SearchScreen() {
           />
         )}
         {problem && <Notice tone="warning" message={problem} />}
-        <View style={styles.chips}>
-          {QUICK_FILTERS.map(({ id, label }) => (
-            <Chip key={id} label={label} isSelected={selected.includes(id)} onPress={() => toggle(id)} />
-          ))}
-        </View>
-        <View style={styles.area}>
-          <Text variant="label" numberOfLines={1} style={styles.areaName}>
-            Within {radiusKm} km of {centerName}
+      </View>
+      <ChipRow label="Filters">
+        {QUICK_FILTERS.map(({ id, label }) => (
+          <Chip key={id} label={label} isSelected={selected.includes(id)} onPress={() => toggle(id)} />
+        ))}
+      </ChipRow>
+      <View style={styles.area}>
+        <Text variant="label" numberOfLines={1} style={styles.areaName}>
+          Within {radiusKm} km of {centerName}
+        </Text>
+        {!isAroundMe && locationStatus !== 'denied' && (
+          <Text variant="label" color="primary" accessibilityRole="button" onPress={() => void moveToMe()}>
+            Use my location
           </Text>
-          {!isAroundMe && locationStatus !== 'denied' && (
-            <Text variant="label" color="primary" accessibilityRole="button" onPress={() => void moveToMe()}>
-              Use my location
-            </Text>
-          )}
-        </View>
+        )}
       </View>
       <RadiusPicker />
       <View style={styles.results}>
@@ -100,8 +101,15 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs, gap: spacing.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  area: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  area: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
   areaName: { flexShrink: 1 },
   results: { flex: 1 },
 });
