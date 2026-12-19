@@ -9,3 +9,5 @@ comfortzone.company.password=
 
 # Only needed to open the app in a web browser during development.
 #comfortzone.cors.allowed-origins=http://localhost:8086
+
+# test-data/load.py adds comfortzone.test-data.password here by itself.

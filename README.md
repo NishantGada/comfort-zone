@@ -29,6 +29,16 @@ Scan the QR code with a phone that has Expo Go and is on the same Wi-Fi.
 
 To verify toilets, sign in with the company account from `backend/local.properties`. A Review tab appears.
 
+## Test data
+
+With the backend running, this adds made-up toilets around Boston, Mumbai and London, some of them waiting for review:
+
+```bash
+cd backend && python3 test-data/load.py
+```
+
+Add `--clear` to remove them again. Listings and accounts made in the app are kept. The password of the test accounts is saved in `backend/local.properties`.
+
 ## Check it
 
 ```bash
