@@ -8,6 +8,9 @@ import type { IconName } from './Icon';
 import { Text } from './Text';
 import { TileMotif } from './TileMotif';
 
+/** Titles longer than this use smaller type, so that names of any length can be shown in full. */
+const LONG_TITLE = 24;
+
 type Props = {
   title: string;
   subtitle?: string;
@@ -23,12 +26,10 @@ export function ScreenHeader({ title, subtitle, icon, children }: Props) {
     <View style={[styles.header, { paddingTop: top + spacing.md }]}>
       <View style={styles.row}>
         <View style={styles.words}>
-          <Text variant="title" numberOfLines={3}>
-            {title}
-          </Text>
+          <Text variant={title.length > LONG_TITLE ? 'titleSmall' : 'title'}>{title}</Text>
           {/* Phones crash on a bare empty string, so `&&` alone is not safe here. */}
           {subtitle ? (
-            <Text variant="caption" color="textMuted" numberOfLines={3}>
+            <Text variant="caption" color="textMuted">
               {subtitle}
             </Text>
           ) : null}

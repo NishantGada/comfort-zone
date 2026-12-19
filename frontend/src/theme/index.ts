@@ -17,6 +17,8 @@ export const radius = { sm: 8, md: 12, lg: 24, full: 999 } as const;
 /** Titles and headings have no fontWeight because each weight is its own font file. */
 export const typography = {
   title: { fontSize: 28, lineHeight: 33, fontFamily: fonts.title },
+  /** For titles too long to look good at full size. */
+  titleSmall: { fontSize: 21, lineHeight: 26, fontFamily: fonts.title },
   heading: { fontSize: 19, lineHeight: 25, fontFamily: fonts.heading },
   body: { fontSize: 16, lineHeight: 23, fontWeight: '400' },
   label: { fontSize: 15, lineHeight: 20, fontWeight: '600' },

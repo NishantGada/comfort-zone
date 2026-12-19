@@ -30,10 +30,8 @@ export function PlaceSuggestions({ places, onChosen }: Props) {
           style={({ pressed }) => [styles.place, index > 0 && styles.divider, pressed && styles.pressed]}>
           <Icon name="location-outline" size={18} color="primary" />
           <View style={styles.words}>
-            <Text variant="label" numberOfLines={1}>
-              {place.name}
-            </Text>
-            <Text variant="caption" color="textMuted" numberOfLines={1}>
+            <Text variant="label">{place.name}</Text>
+            <Text variant="caption" color="textMuted">
               {place.detail}
             </Text>
           </View>

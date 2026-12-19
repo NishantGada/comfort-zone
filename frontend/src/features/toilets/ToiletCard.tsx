@@ -38,9 +38,7 @@ export function ToiletCard({ toilet, showsStatus = false }: Props) {
         accessible={false}
       />
       <View style={styles.content}>
-        <Text variant="label" numberOfLines={2}>
-          {toilet.name}
-        </Text>
+        <Text variant="label">{toilet.name}</Text>
         <View style={styles.row}>
           <Icon name="star" size={13} color="star" />
           <Text variant="caption">{ratingLabel(toilet.ratingAverage, toilet.ratingCount)}</Text>
@@ -50,7 +48,7 @@ export function ToiletCard({ toilet, showsStatus = false }: Props) {
             </Text>
           )}
         </View>
-        <Text variant="caption" color="textMuted" numberOfLines={1}>
+        <Text variant="caption" color="textMuted">
           {facts.join(', ')}
         </Text>
         {showsStatus && <StatusBadge status={toilet.status} />}

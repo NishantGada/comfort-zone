@@ -8,7 +8,7 @@ type Props = TextProps & {
 };
 
 export function Text({ variant = 'body', color = 'text', style, ...rest }: Props) {
-  const isHeading = variant === 'title' || variant === 'heading';
+  const isHeading = variant === 'title' || variant === 'titleSmall' || variant === 'heading';
   return (
     <NativeText
       accessibilityRole={isHeading ? 'header' : undefined}

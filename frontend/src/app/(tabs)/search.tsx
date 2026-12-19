@@ -56,7 +56,7 @@ export default function SearchScreen() {
         ))}
       </ChipRow>
       <View style={styles.area}>
-        <Text variant="label" numberOfLines={1} style={styles.areaName}>
+        <Text variant="label" style={styles.areaName}>
           Within {radiusKm} km of {center.name}
         </Text>
         {!isAroundMe && (
