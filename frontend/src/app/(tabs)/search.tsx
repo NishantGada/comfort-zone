@@ -5,9 +5,8 @@ import { Chip } from '@/components/Chip';
 import { ChipRow } from '@/components/ChipRow';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchField } from '@/components/SearchField';
-import { Text } from '@/components/Text';
+import { AreaSummary } from '@/features/location/AreaSummary';
 import { LocationNotice } from '@/features/location/LocationNotice';
-import { RadiusPicker } from '@/features/location/RadiusPicker';
 import { useSearchArea } from '@/features/location/SearchAreaProvider';
 import { PlaceSuggestions } from '@/features/places/PlaceSuggestions';
 import { usePlaceSuggestions } from '@/features/places/usePlaceSuggestions';
@@ -21,7 +20,7 @@ import { spacing, theme } from '@/theme';
 const MAX_PLACES = 2;
 
 export default function SearchScreen() {
-  const { center, isAroundMe, radiusKm, isReady, moveToMe } = useSearchArea();
+  const { center, radiusKm, isReady } = useSearchArea();
   const [text, setText] = useState('');
   const [selected, setSelected] = useState<QuickFilterId[]>([]);
   const { places } = usePlaceSuggestions(text);
@@ -36,10 +35,10 @@ export default function SearchScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader icon="search" title="Search" subtitle="By name or street, or around a place">
+      <ScreenHeader icon="search" title="Search">
         <SearchField
           label="Toilet name, street or place"
-          placeholder="For example, Central Station"
+          placeholder="Toilet name, street or place"
           maxLength={100}
           value={text}
           onChangeText={setText}
@@ -47,6 +46,7 @@ export default function SearchScreen() {
         {places && places.length > 0 && (
           <PlaceSuggestions places={places.slice(0, MAX_PLACES)} onChosen={() => setText('')} />
         )}
+        <AreaSummary />
         <LocationNotice />
       </ScreenHeader>
       <View style={styles.gap} />
@@ -55,23 +55,6 @@ export default function SearchScreen() {
           <Chip key={id} label={label} isSelected={selected.includes(id)} onPress={() => toggle(id)} />
         ))}
       </ChipRow>
-      <View style={styles.area}>
-        <Text variant="label" style={styles.areaName}>
-          Within {radiusKm} km of {center.name}
-        </Text>
-        {!isAroundMe && (
-          <Text
-            variant="label"
-            color="primary"
-            accessibilityRole="button"
-            numberOfLines={1}
-            onPress={() => void moveToMe()}
-            style={styles.areaLink}>
-            Use my location
-          </Text>
-        )}
-      </View>
-      <RadiusPicker />
       <View style={styles.results}>
         <ToiletResults
           query={query}
@@ -86,16 +69,5 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   gap: { height: spacing.md },
-  area: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
-  },
-  areaName: { flexShrink: 1 },
-  areaLink: { flexShrink: 0 },
   results: { flex: 1 },
 });

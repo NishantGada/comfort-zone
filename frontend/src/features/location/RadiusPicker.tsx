@@ -4,7 +4,7 @@ import { RADIUS_OPTIONS_KM } from '@/lib/config';
 
 import { useSearchArea } from './SearchAreaProvider';
 
-export function RadiusPicker() {
+export function RadiusPicker({ onPicked }: { onPicked?: () => void }) {
   const { radiusKm, setRadiusKm } = useSearchArea();
   return (
     <ChipRow role="radiogroup" label="Search radius">
@@ -14,7 +14,10 @@ export function RadiusPicker() {
           role="radio"
           label={`${option} km`}
           isSelected={option === radiusKm}
-          onPress={() => setRadiusKm(option)}
+          onPress={() => {
+            setRadiusKm(option);
+            onPicked?.();
+          }}
         />
       ))}
     </ChipRow>
