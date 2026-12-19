@@ -1,0 +1,11 @@
+# Copy to local.properties and fill in. That file is ignored by Git.
+
+# Signs login tokens. Use at least 32 random characters, e.g. `openssl rand -hex 32`.
+comfortzone.auth.token-secret=
+
+# The company account that verifies listings. Created on startup if it does not exist.
+comfortzone.company.email=
+comfortzone.company.password=
+
+# Only needed to open the app in a web browser during development.
+#comfortzone.cors.allowed-origins=http://localhost:8086

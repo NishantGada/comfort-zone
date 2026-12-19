@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Comfort Zone ###
+# Local secrets and uploaded photos never go to Git.
+local.properties
+/data/
