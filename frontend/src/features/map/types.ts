@@ -1,15 +1,16 @@
 import type { Coordinates } from '@/features/location/types';
 
-export type MapPin = { id: string; coordinates: Coordinates; title: string; subtitle: string };
+export type MapPin = { id: string; coordinates: Coordinates; title: string };
 
 export type ToiletMapProps = {
   center: Coordinates;
   radiusKm: number;
   pins: MapPin[];
+  selectedId: string | null;
   showsUser: boolean;
-  /** Called with the new centre whenever the map stops moving. */
-  onMoved: (center: Coordinates) => void;
-  onOpenPin: (id: string) => void;
+  onSelect: (id: string) => void;
+  /** Where the user dragged the map to, or null once it is back around `center`. */
+  onDragged: (center: Coordinates | null) => void;
 };
 
 export type LocationPickerProps = {

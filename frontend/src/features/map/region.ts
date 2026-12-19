@@ -3,8 +3,8 @@ import type { Region } from 'react-native-maps';
 import type { Coordinates } from '@/features/location/types';
 
 const KM_PER_DEGREE = 111;
-/** Leaves a little space around the search circle. */
-const MARGIN = 1.2;
+/** Leaves space around the search circle, so that pins near its edge fit too. */
+const MARGIN = 1.4;
 
 /** The part of the map that fits a circle around `center`. */
 export function regionAround(center: Coordinates, radiusKm: number): Region {
