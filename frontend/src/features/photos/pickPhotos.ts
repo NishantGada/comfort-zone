@@ -27,18 +27,15 @@ export async function takePhoto(): Promise<DraftPhoto[] | null> {
 async function toDrafts(assets: ImagePicker.ImagePickerAsset[] | null | undefined): Promise<DraftPhoto[]> {
   const drafts: DraftPhoto[] = [];
   for (const asset of assets ?? []) {
-    drafts.push({ uri: await shrink(asset), id: null });
+    drafts.push({ uri: await shrink(asset.uri), id: null });
   }
   return drafts;
 }
 
 /** Makes a smaller JPEG. This speeds up uploads and converts iPhone HEIC photos. */
-async function shrink({ uri, width, height }: ImagePicker.ImagePickerAsset): Promise<string> {
-  const context = ImageManipulator.manipulate(uri);
-  if (Math.max(width, height) > MAX_SIDE) {
-    context.resize(width >= height ? { width: MAX_SIDE, height: null } : { width: null, height: MAX_SIDE });
-  }
-  const image = await context.renderAsync();
+async function shrink(uri: string): Promise<string> {
+  const photo = ImageManipulator.manipulate(uri, { maxWidth: MAX_SIDE, maxHeight: MAX_SIDE });
+  const image = await photo.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
   return saved.uri;
 }
