@@ -58,6 +58,7 @@ Both halves are grouped by feature, so everything about one topic is in one plac
 | --- | --- |
 | `account` | Accounts, sign-in and tokens |
 | `toilet` | Listings, their rules, and nearby search |
+| `place` | Finding places by name. `PlaceFinder` is the interface to implement for another map provider |
 | `photo` | Uploads. `PhotoStorage` is the interface to implement for cloud storage |
 | `rating` | Stars and comments |
 | `verification` | Approving and rejecting, for company accounts only |
@@ -81,6 +82,7 @@ All colours come from one theme. To switch, change the theme assigned in `fronte
 
 - Host the backend with HTTPS and set `EXPO_PUBLIC_API_URL` when building the app.
 - Move photos from the local disk to cloud storage.
+- Run or pay for a place search service. The free Photon server used now is meant for light use.
 - Choose the permanent app IDs for iOS and Android in `frontend/app.json`.
 - Add a Google Maps key for Android. Expo Go doesn't need one, but a released app does.
 - Add password reset, account deletion and a limit on sign-in attempts.
