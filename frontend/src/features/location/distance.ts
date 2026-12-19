@@ -6,8 +6,7 @@ const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 /** Straight-line distance, accurate enough to tell whether the map has moved. */
 export function distanceKm(from: Coordinates, to: Coordinates): number {
   const latitude = toRadians(to.latitude - from.latitude);
-  const longitude =
-    toRadians(to.longitude - from.longitude) * Math.cos(toRadians((from.latitude + to.latitude) / 2));
+  const longitude = toRadians(to.longitude - from.longitude) * Math.cos(toRadians((from.latitude + to.latitude) / 2));
   return Math.hypot(latitude, longitude) * EARTH_RADIUS_KM;
 }
 

@@ -63,9 +63,9 @@ export function AreaSummary() {
         </View>
       )}
 
-      {!center.isMe && !locationProblem && (
+      {!locationProblem && (
         <TextLink
-          label={isLocating ? 'Finding you…' : 'Use my location'}
+          label={isLocating ? 'Finding you…' : center.isMe ? 'Update my location' : 'Use my location'}
           isDisabled={isLocating}
           onPress={() => void moveToMe()}
         />
